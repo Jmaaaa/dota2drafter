@@ -68,8 +68,12 @@
   #chart th { font-weight:400; color:var(--dim); }
   #chart th button { padding:2px; width:100%; }
   #chart img { width:100%; max-width:48px; aspect-ratio:16/9; border-radius:3px; }
-  #chart .pic { display:block; margin:0 auto; max-width:100%; }
-  #chart .pic img { width:100%; height:100%; max-width:none; }
+  #chart .face { position:relative; max-width:96px; margin:0 auto; aspect-ratio:16/9; border:2px solid; border-radius:4px; }
+  #chart .face.ours { border-color:var(--good); }
+  #chart .face.theirs { border-color:var(--bad); }
+  #chart .face .pic { display:block; width:100%; height:100%; }
+  #chart .face img { width:100%; height:100%; max-width:none; border-radius:0; }
+  #chart .face b { position:absolute; left:0; right:0; bottom:0; color:#fff; background:rgba(0,0,0,.65); font-size:.8rem; line-height:1.3; }
   .pic { display:inline-block; }
   #status { margin-top:8px; }
 </style>
@@ -103,7 +107,7 @@
       <button data-side="ally">Adding: ally</button>
       <button data-side="ban">Adding: ban</button>
     </div>
-    <p class="dim">Columns are your allies, rows are enemies. Each cell shows who has the edge: green for your side, red for theirs. Click a header hero to remove it.</p>
+    <p class="dim">Rows are your allies, columns are enemies. Each cell shows who has the edge: green for your side, red for theirs. Click a header hero to remove it.</p>
     <table id="chart"></table>
     <p><b>Bans</b></p><div class="slots" id="ban"></div>
     <input id="search" placeholder="Search hero, press Enter to add" aria-label="Search hero" style="width:100%">
@@ -260,7 +264,7 @@ function portrait(hero, value, alt) {
   return el('span', { className: 'pic' }, el('img', { src: hero.img, alt }), tint);
 }
 
-// Allies across the top, enemies down the side.
+// Enemies across the top, allies down the side.
 function renderChart() {
   const header = (team, i) => {
     const id = draft[team][i];
@@ -277,13 +281,14 @@ function renderChart() {
     const winner = byId.get(ours ? ally : enemy), loser = byId.get(ours ? enemy : ally);
     const text = '+' + (Math.abs(e.value) * 100).toFixed(1) + '%';
     return el('td', { title: `${winner.name} has the edge over ${loser.name} (${e.games} games)` },
-      portrait(winner, ours ? Math.abs(e.value) : -Math.abs(e.value), winner.name),
-      el('div', { className: ours ? 'good' : 'bad' }, text));
+      el('div', { className: 'face ' + (ours ? 'ours' : 'theirs') },
+        portrait(winner, ours ? Math.abs(e.value) : -Math.abs(e.value), winner.name),
+        el('b', {}, text)));
   };
   const five = [0, 1, 2, 3, 4];
   $('chart').replaceChildren(
-    el('tr', {}, el('th', {}, 'vs'), ...five.map(a => header('ally', a))),
-    ...five.map(y => el('tr', {}, header('enemy', y), ...five.map(a => cell(draft.ally[a], draft.enemy[y])))));
+    el('tr', {}, el('th', {}, 'vs'), ...five.map(x => header('enemy', x))),
+    ...five.map(y => el('tr', {}, header('ally', y), ...five.map(x => cell(draft.ally[y], draft.enemy[x])))));
 }
 
 function matchupIcon({ id, kind, e }) {
