@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dota 2 Picker</title>
+<title>Dota 2 Draft Helper</title>
 <style>
   :root { --bg:#12151a; --panel:#1b2028; --line:#2c3340; --text:#e6e9ef; --dim:#939cab; --good:#5fbf77; --bad:#e0685e; --accent:#d9a441; }
   * { box-sizing: border-box; }
@@ -63,12 +63,20 @@
   .card.out img { filter:grayscale(1); opacity:.4; }
   .card .row { gap:4px; flex-wrap:nowrap; }
   .card .row button { flex:1; padding:2px; font-size:.7rem; }
+  #chart { width:100%; table-layout:fixed; border-collapse:collapse; text-align:center; font-size:.75rem; }
+  #chart th, #chart td { border:1px solid var(--line); padding:3px; height:48px; overflow:hidden; }
+  #chart th { font-weight:400; color:var(--dim); }
+  #chart th button { padding:2px; width:100%; }
+  #chart img { width:100%; max-width:48px; aspect-ratio:16/9; border-radius:3px; }
+  #chart .pic { display:block; margin:0 auto; max-width:100%; }
+  #chart .pic img { width:100%; height:100%; max-width:none; }
+  .pic { display:inline-block; }
   #status { margin-top:8px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Dota 2 Picker</h1>
+  <h1>Dota 2 Draft Helper</h1>
   <div class="dim">Add the heroes already picked or banned, then read the suggestions. Data from <a href="https://stratz.com" style="color:var(--accent)">STRATZ</a>. <span id="updated"></span></div>
   <div id="status" role="status">Loading heroes…</div>
 
@@ -95,8 +103,8 @@
       <button data-side="ally">Adding: ally</button>
       <button data-side="ban">Adding: ban</button>
     </div>
-    <p><b>Enemy (max 5)</b></p><div class="slots" id="enemy"></div>
-    <p><b>Allies (max 4)</b></p><div class="slots" id="ally"></div>
+    <p class="dim">Columns are your allies, rows are enemies. Each cell shows who has the edge: green for your side, red for theirs. Click a header hero to remove it.</p>
+    <table id="chart"></table>
     <p><b>Bans</b></p><div class="slots" id="ban"></div>
     <input id="search" placeholder="Search hero, press Enter to add" aria-label="Search hero" style="width:100%">
     <div id="grid"></div>
@@ -104,6 +112,7 @@
 
   <section class="panel picks">
     <h2>Suggested picks</h2>
+    <div class="dim">Score = win rate at your rank, plus how much better than expected the hero does against enemies and with allies, plus a small bonus for roles your team lacks. All from public matches.</div>
     <div class="cols"><div><h3>Core</h3><div id="core" class="list" tabindex="0" aria-label="Core suggestions"></div></div><div><h3>Support</h3><div id="support" class="list" tabindex="0" aria-label="Support suggestions"></div></div></div>
   </section>
   </div>
@@ -116,7 +125,7 @@
 </main>
 
 <script>
-const LIMITS = { enemy: 5, ally: 4, ban: 24 };
+const LIMITS = { enemy: 5, ally: 5, ban: 24 };
 const NEEDS = ['Carry', 'Support', 'Disabler', 'Initiator', 'Durable'];
 const PRIOR = 50; // pseudo-games: pulls small samples toward "no effect"
 const $ = id => document.getElementById(id);
@@ -244,15 +253,43 @@ function el(tag, props = {}, ...kids) {
 const pct = v => (v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
 
 // Portrait tinted green or red; the tint is strongest at 5% either way.
+function portrait(hero, value, alt) {
+  const strength = Math.min(Math.abs(value) / 0.05, 1);
+  const tint = el('i');
+  tint.style.background = `rgba(${value >= 0 ? '40,200,80' : '230,50,40'},${(0.1 + 0.55 * strength).toFixed(2)})`;
+  return el('span', { className: 'pic' }, el('img', { src: hero.img, alt }), tint);
+}
+
+// Allies across the top, enemies down the side.
+function renderChart() {
+  const header = (team, i) => {
+    const id = draft[team][i];
+    if (!id) return el('th', {}, `${team === 'ally' ? 'Ally' : 'Enemy'} ${i + 1}`);
+    const h = byId.get(id);
+    return el('th', {}, el('button', { title: `Remove ${h.name}`, onclick: () => {
+      draft[team] = draft[team].filter(x => x !== id); render();
+    } }, el('img', { src: h.img, alt: h.name })));
+  };
+  const cell = (ally, enemy) => {
+    const e = ally && enemy && stats ? edge(ally, enemy, 'vs') : null;
+    if (!e) return el('td');
+    const ours = e.value >= 0;
+    const winner = byId.get(ours ? ally : enemy), loser = byId.get(ours ? enemy : ally);
+    const text = '+' + (Math.abs(e.value) * 100).toFixed(1) + '%';
+    return el('td', { title: `${winner.name} has the edge over ${loser.name} (${e.games} games)` },
+      portrait(winner, ours ? Math.abs(e.value) : -Math.abs(e.value), winner.name),
+      el('div', { className: ours ? 'good' : 'bad' }, text));
+  };
+  const five = [0, 1, 2, 3, 4];
+  $('chart').replaceChildren(
+    el('tr', {}, el('th', {}, 'vs'), ...five.map(a => header('ally', a))),
+    ...five.map(y => el('tr', {}, header('enemy', y), ...five.map(a => cell(draft.ally[a], draft.enemy[y])))));
+}
+
 function matchupIcon({ id, kind, e }) {
   const hero = byId.get(id);
-  const strength = Math.min(Math.abs(e.value) / 0.05, 1);
-  const rgb = e.value >= 0 ? '40,200,80' : '230,50,40';
-  const label = `${kind} ${hero.name}: ${pct(e.value)} (${e.games} games)`;
-  const tint = el('i');
-  tint.style.background = `rgba(${rgb},${(0.1 + 0.55 * strength).toFixed(2)})`;
-  return el('span', { className: 'mu', title: label },
-    el('span', { className: 'pic' }, el('img', { src: hero.img, alt: `${kind} ${hero.name}` }), tint),
+  return el('span', { className: 'mu', title: `${kind} ${hero.name}: ${pct(e.value)} (${e.games} games)` },
+    portrait(hero, e.value, `${kind} ${hero.name}`),
     el('span', { className: e.value >= 0 ? 'good' : 'bad' }, pct(e.value)));
 }
 
@@ -276,12 +313,13 @@ function renderList(target, fits) {
 }
 
 function renderRecs() {
+  renderChart();
   renderList('core', h => !excluded.has(h.id) && positions(h).core);
   renderList('support', h => !excluded.has(h.id) && positions(h).support);
 }
 
 function renderDraft() {
-  for (const s of Object.keys(draft)) {
+  for (const s of ['ban']) {
     $(s).replaceChildren(...draft[s].map(id => {
       const h = byId.get(id);
       return el('button', { className: 'chip', title: 'Remove', onclick: () => {
