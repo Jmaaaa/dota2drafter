@@ -52,6 +52,17 @@
     .cols > div { flex:1; min-height:0; display:flex; flex-direction:column; }
     .list { flex:1; min-height:0; max-height:none; }
   }
+  dialog { width:min(760px,94vw); height:80vh; padding:14px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+  dialog[open] { display:flex; flex-direction:column; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  #menuList { flex:1; min-height:0; overflow:auto; margin-top:10px; display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:6px; align-content:start; grid-auto-rows:max-content; }
+  .card { display:flex; flex-direction:column; gap:4px; padding:4px; text-align:center; font-size:.75rem; }
+  div.card { border:1px solid var(--line); border-radius:6px; }
+  .card img { width:100%; aspect-ratio:16/9; border-radius:3px; }
+  .card.out { border-color:var(--bad); color:var(--bad); }
+  .card.out img { filter:grayscale(1); opacity:.4; }
+  .card .row { gap:4px; flex-wrap:nowrap; }
+  .card .row button { flex:1; padding:2px; font-size:.7rem; }
   #status { margin-top:8px; }
 </style>
 </head>
@@ -72,6 +83,8 @@
         </select>
       </label>
       <button id="reset">Clear draft</button>
+      <button id="openExclude">Exclude heroes</button>
+      <button id="openRoles">Core / Support</button>
     </div>
   </section>
 
@@ -95,6 +108,12 @@
     <div class="cols"><div><h3>Core</h3><div id="core" class="list" tabindex="0" aria-label="Core suggestions"></div></div><div><h3>Support</h3><div id="support" class="list" tabindex="0" aria-label="Support suggestions"></div></div></div>
   </section>
   </div>
+  <dialog id="menu" aria-labelledby="menuTitle">
+    <div class="row"><h2 id="menuTitle" style="margin:0;flex:1"></h2><button id="menuReset"></button><button id="menuClose">Done</button></div>
+    <p class="dim" id="menuHelp"></p>
+    <input id="menuSearch" placeholder="Search hero" aria-label="Search hero in menu">
+    <div id="menuList"></div>
+  </dialog>
 </main>
 
 <script>
@@ -106,6 +125,70 @@ const $ = id => document.getElementById(id);
 let heroes = [], byId = new Map(), side = 'enemy', stats = null;
 const draft = { enemy: [], ally: [], ban: [] };
 const loaded = new Map();   // bracket -> matchup table
+
+// Your own settings, remembered in this browser.
+function loadSaved(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function save() {
+  try {
+    localStorage.setItem('draft:excluded', JSON.stringify([...excluded]));
+    localStorage.setItem('draft:positions', JSON.stringify(custom));
+  } catch {}
+}
+const excluded = new Set(loadSaved('draft:excluded', []));
+let custom = loadSaved('draft:positions', {});   // hero id -> {core, support}
+let mode = 'exclude';
+
+// Until you change a hero, its lists come from STRATZ's role tags.
+function positions(h) {
+  return custom[h.id] || {
+    core: h.roles.includes('Carry') || !h.roles.includes('Support'),
+    support: h.roles.includes('Support'),
+  };
+}
+
+function changed() { save(); renderMenu(); renderRecs(); }
+
+function renderMenu() {
+  const exclude = mode === 'exclude';
+  $('menuTitle').textContent = exclude ? 'Exclude heroes' : 'Core / Support';
+  $('menuHelp').textContent = exclude
+    ? `Click a hero to hide it from suggestions, click again to bring it back. ${excluded.size} excluded.`
+    : 'Highlighted buttons show which lists a hero can appear in. Pick one, both or neither.';
+  $('menuReset').textContent = exclude ? 'Include all' : 'Restore defaults';
+  const q = $('menuSearch').value.trim().toLowerCase();
+  const list = $('menuList'), scroll = list.scrollTop;
+  list.replaceChildren(...heroes.filter(h => h.name.toLowerCase().includes(q)).map(h => {
+    const img = el('img', { src: h.img, alt: '', loading: 'lazy' });
+    if (exclude) {
+      const out = excluded.has(h.id);
+      const card = el('button', { className: 'card' + (out ? ' out' : ''), onclick: () => {
+        out ? excluded.delete(h.id) : excluded.add(h.id); changed();
+      } }, img, h.name);
+      card.setAttribute('aria-pressed', out);
+      return card;
+    }
+    const current = positions(h);
+    const toggle = (key, label) => {
+      const b = el('button', { className: current[key] ? 'on' : '', onclick: () => {
+        custom[h.id] = { ...current, [key]: !current[key] }; changed();
+      } }, label);
+      b.setAttribute('aria-pressed', current[key]);
+      return b;
+    };
+    return el('div', { className: 'card' }, img, h.name,
+      el('div', { className: 'row' }, toggle('core', 'Core'), toggle('support', 'Supp')));
+  }));
+  list.scrollTop = scroll;
+}
+
+function openMenu(which) {
+  mode = which;
+  $('menuSearch').value = '';
+  renderMenu();
+  $('menu').showModal();
+}
 
 async function getJson(path) {
   const res = await fetch(path, { cache: 'no-cache' });
@@ -193,10 +276,9 @@ function renderList(target, fits) {
   }));
 }
 
-// Heroes tagged both Carry and Support can show up in either list.
 function renderRecs() {
-  renderList('core', h => h.roles.includes('Carry') || !h.roles.includes('Support'));
-  renderList('support', h => h.roles.includes('Support'));
+  renderList('core', h => !excluded.has(h.id) && positions(h).core);
+  renderList('support', h => !excluded.has(h.id) && positions(h).support);
 }
 
 function renderDraft() {
@@ -247,6 +329,15 @@ async function loadBracket() {
   }
 }
 
+$('openExclude').onclick = () => openMenu('exclude');
+$('openRoles').onclick = () => openMenu('roles');
+$('menuClose').onclick = () => $('menu').close();
+$('menuSearch').oninput = renderMenu;
+$('menuReset').onclick = () => {
+  if (mode === 'exclude') excluded.clear();
+  else if (confirm('Discard your Core / Support changes?')) custom = {};
+  changed();
+};
 $('sides').onclick = e => {
   if (!e.target.dataset.side) return;
   side = e.target.dataset.side;
