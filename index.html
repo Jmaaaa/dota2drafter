@@ -24,9 +24,10 @@
   #grid button { padding:3px; font-size:.72rem; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   #grid img { width:100%; aspect-ratio:16/9; display:block; border-radius:3px; }
   #grid button:disabled { opacity:.25; cursor:default; }
-  .rec { display:grid; grid-template-columns:18px 64px minmax(0,1fr) auto; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
+  .rec { display:grid; grid-template-columns:18px 64px minmax(0,1fr); gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
   .rec img { width:64px; border-radius:4px; }
-  .score { font-size:1.2rem; font-weight:600; text-align:right; }
+  .title { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; }
+  .score { font-size:1.15rem; font-weight:600; }
   .good { color:var(--good); } .bad { color:var(--bad); }
   .why { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; }
   .mu { display:flex; align-items:center; gap:4px; font-size:.85rem; }
@@ -36,13 +37,21 @@
   .layout { display:grid; gap:0 12px; align-items:start; }
   .list { max-height:40vh; overflow-y:auto; padding-right:8px; }
   .cols h3 { margin:10px 0 4px; font-size:.95rem; color:var(--accent); }
-  @media (min-width:900px) { .layout { grid-template-columns:minmax(320px,2fr) 3fr; } 
-    /* fill the space under the header; the two lists share it equally */
-    .picks { position:sticky; top:12px; height:calc(100vh - 176px); min-height:460px; display:flex; flex-direction:column; }
-    .cols { flex:1; min-height:0; display:flex; flex-direction:column; }
+  /* wide screens: the page is exactly one window tall and the panels scroll inside it */
+  @media (min-width:900px) {
+    body { height:100vh; height:100dvh; overflow:auto; }
+    main { height:100%; display:flex; flex-direction:column; }
+    .layout { flex:1; min-height:0; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr); align-items:stretch; }
+    .picker, .picks { display:flex; flex-direction:column; min-height:0; overflow:auto; }
+    .picker > * { flex-shrink:0; }
+    #grid { flex:1 0 110px; max-height:none; height:0; align-content:start; grid-auto-rows:max-content; }
+    .picker p { margin:8px 0; }
+    h1 { font-size:1.25rem; margin:0; }
+    .panel { margin-top:8px; padding:8px 12px; }
+    .cols { flex:1; min-height:200px; display:flex; flex-direction:column; }
     .cols > div { flex:1; min-height:0; display:flex; flex-direction:column; }
     .list { flex:1; min-height:0; max-height:none; }
-   }
+  }
   #status { margin-top:8px; }
 </style>
 </head>
@@ -67,7 +76,7 @@
   </section>
 
   <div class="layout">
-  <section class="panel">
+  <section class="panel picker">
     <div class="row" id="sides">
       <button data-side="enemy" class="on">Adding: enemy</button>
       <button data-side="ally">Adding: ally</button>
@@ -176,8 +185,11 @@ function renderList(target, fits) {
     return el('div', { className: 'rec' },
       el('span', { className: 'dim' }, String(i + 1)),
       el('img', { src: r.h.img, alt: '' }),
-      el('div', {}, el('b', { title: note }, r.h.name), why),
-      el('div', { className: 'score ' + (r.score >= 0 ? 'good' : 'bad') }, pct(r.score)));
+      el('div', {},
+        el('div', { className: 'title' },
+          el('b', { title: note }, r.h.name),
+          el('span', { className: 'score ' + (r.score >= 0 ? 'good' : 'bad') }, pct(r.score))),
+        why));
   }));
 }
 
