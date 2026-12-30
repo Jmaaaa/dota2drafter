@@ -1,791 +1,231 @@
-<!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dota 2 Picker</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="styles.css">
-  </head>
-  <body class="bg-zinc-900 text-gray-200">
-    <header class="w-full border-b border-zinc-700 py-4 px-4">
-      <h1 class="text-2xl font-semibold">Dota 2 Picker</h1>
-    </header>
-    <main>
-      <form class="mb-4"> 
-        <input id="search-in" type="search"autocomplete="false" placeholder="Search" disabled
-          class="w-full p-3 rounded-lg bg-zinc-800 text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500"> 
-      </form>
-      <div id="icons" class = "section"> 
-          <div id="102" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/abaddon.png" alt="Abaddon">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="73" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/alchemist.png" alt="Alchemist">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="68" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/ancient_apparition.png" alt="Ancient Apparition">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="1" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/antimage.png" alt="Anti-Mage">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="113" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/arc_warden.png" alt="Arc Warden">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="2" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/axe.png" alt="Axe">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="3" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/bane.png" alt="Bane">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="65" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/batrider.png" alt="Batrider">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="38" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/beastmaster.png" alt="Beastmaster">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="4" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/bloodseeker.png" alt="Bloodseeker">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="62" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/bounty_hunter.png" alt="Bounty Hunter">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="78" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/brewmaster.png" alt="Brewmaster">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="99" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/bristleback.png" alt="Bristleback">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="61" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/broodmother.png" alt="Broodmother">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="96" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/centaur.png" alt="Centaur Warrunner">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="81" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/chaos_knight.png" alt="Chaos Knight">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="66" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/chen.png" alt="Chen">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="56" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/clinkz.png" alt="Clinkz">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="51" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/rattletrap.png" alt="Clockwerk">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="5" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/crystal_maiden.png" alt="Crystal Maiden">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="55" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/dark_seer.png" alt="Dark Seer">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="119" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/dark_willow.png" alt="Dark Willow">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="135" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/dawnbreaker.png" alt="Dawnbreaker">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="50" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/dazzle.png" alt="Dazzle">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="43" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/death_prophet.png" alt="Death Prophet">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="87" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/disruptor.png" alt="Disruptor">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="69" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/doom_bringer.png" alt="Doom">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="49" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/dragon_knight.png" alt="Dragon Knight">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="6" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/drow_ranger.png" alt="Drow Ranger">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="107" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/earth_spirit.png" alt="Earth Spirit">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="7" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/earthshaker.png" alt="Earthshaker">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="103" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/elder_titan.png" alt="Elder Titan">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="106" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/ember_spirit.png" alt="Ember Spirit">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="58" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/enchantress.png" alt="Enchantress">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="33" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/enigma.png" alt="Enigma">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="41" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/faceless_void.png" alt="Faceless Void">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="121" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/grimstroke.png" alt="Grimstroke">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="72" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/gyrocopter.png" alt="Gyrocopter">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="123" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/hoodwink.png" alt="Hoodwink">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="59" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/huskar.png" alt="Huskar">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="74" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/invoker.png" alt="Invoker">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="91" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/wisp.png" alt="Io">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="64" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/jakiro.png" alt="Jakiro">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="8" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/juggernaut.png" alt="Juggernaut">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="90" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/keeper_of_the_light.png" alt="Keeper of the Light">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="145" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/kez.png" alt="Kez">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="23" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/kunkka.png" alt="Kunkka">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="104" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/legion_commander.png" alt="Legion Commander">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="52" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/leshrac.png" alt="Leshrac">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="31" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/lich.png" alt="Lich">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="54" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/life_stealer.png" alt="Lifestealer">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="25" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/lina.png" alt="Lina">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="26" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/lion.png" alt="Lion">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="80" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/lone_druid.png" alt="Lone Druid">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="48" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/luna.png" alt="Luna">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="77" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/lycan.png" alt="Lycan">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="97" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/magnataur.png" alt="Magnus">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="136" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/marci.png" alt="Marci">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="129" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/mars.png" alt="Mars">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="94" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/medusa.png" alt="Medusa">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="82" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/meepo.png" alt="Meepo">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="9" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/mirana.png" alt="Mirana">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="114" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/monkey_king.png" alt="Monkey King">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="10" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/morphling.png" alt="Morphling">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="138" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/muerta.png" alt="Muerta">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="89" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/naga_siren.png" alt="Naga Siren">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="53" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/furion.png" alt="Nature's Prophet">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="36" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/necrolyte.png" alt="Necrophos">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="60" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/night_stalker.png" alt="Night Stalker">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="88" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/nyx_assassin.png" alt="Nyx Assassin">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="84" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/ogre_magi.png" alt="Ogre Magi">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="57" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/omniknight.png" alt="Omniknight">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="111" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/oracle.png" alt="Oracle">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="76" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/obsidian_destroyer.png" alt="Outworld Devourer">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="120" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/pangolier.png" alt="Pangolier">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="44" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/phantom_assassin.png" alt="Phantom Assassin">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="12" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/phantom_lancer.png" alt="Phantom Lancer">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="110" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/phoenix.png" alt="Phoenix">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="137" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/primal_beast.png" alt="Primal Beast">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="13" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/puck.png" alt="Puck">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="14" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/pudge.png" alt="Pudge">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="45" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/pugna.png" alt="Pugna">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="39" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/queenofpain.png" alt="Queen of Pain">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="15" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/razor.png" alt="Razor">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="32" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/riki.png" alt="Riki">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="131" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/ringmaster.png" alt="Ring Master">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="86" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/rubick.png" alt="Rubick">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="16" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/sand_king.png" alt="Sand King">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="79" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/shadow_demon.png" alt="Shadow Demon">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="11" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/nevermore.png" alt="Shadow Fiend">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="27" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/shadow_shaman.png" alt="Shadow Shaman">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="75" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/silencer.png" alt="Silencer">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="101" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/skywrath_mage.png" alt="Skywrath Mage">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="28" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/slardar.png" alt="Slardar">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="93" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/slark.png" alt="Slark">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="128" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/snapfire.png" alt="Snapfire">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="35" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/sniper.png" alt="Sniper">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="67" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/spectre.png" alt="Spectre">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="71" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/spirit_breaker.png" alt="Spirit Breaker">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="17" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/storm_spirit.png" alt="Storm Spirit">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="18" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/sven.png" alt="Sven">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="105" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/techies.png" alt="Techies">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="46" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/templar_assassin.png" alt="Templar Assassin">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="109" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/terrorblade.png" alt="Terrorblade">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="29" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/tidehunter.png" alt="Tidehunter">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="98" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/shredder.png" alt="Timbersaw">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="34" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/tinker.png" alt="Tinker">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="19" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/tiny.png" alt="Tiny">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="83" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/treant.png" alt="Treant Protector">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="95" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/troll_warlord.png" alt="Troll Warlord">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="100" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/tusk.png" alt="Tusk">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="108" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/abyssal_underlord.png" alt="Underlord">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="85" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/undying.png" alt="Undying">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="70" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/ursa.png" alt="Ursa">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="20" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/vengefulspirit.png" alt="Vengeful Spirit">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="40" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/venomancer.png" alt="Venomancer">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="47" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/viper.png" alt="Viper">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="92" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/visage.png" alt="Visage">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="126" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/void_spirit.png" alt="Void Spirit">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="37" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/warlock.png" alt="Warlock">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="63" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/weaver.png" alt="Weaver">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="21" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/windrunner.png" alt="Windranger">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="112" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/winter_wyvern.png" alt="Winter Wyvern">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="30" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/witch_doctor.png" alt="Witch Doctor">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="42" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/skeleton_king.png" alt="Wraith King">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div> 
-          <div id="22" class="hero-card">
-            <img src="https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/zuus.png" alt="Zeus">
-            <div class="overlay-left"></div>
-            <div class="overlay-right"></div>
-          </div>
-      </div>
-      <div id="team-area" class = "section">
-        <table>
-            <thead>
-                <tr>
-                    <th scope="col"></th>
-                    <th id="d0" class="dire" scope="col"><img src="empty.png" alt=""></th>
-                    <th id="d1" class="dire" scope="col"><img src="empty.png" alt=""></th>
-                    <th id="d2" class="dire" scope="col"><img src="empty.png" alt=""></th>
-                    <th id="d3" class="dire" scope="col"><img src="empty.png" alt=""></th>
-                    <th id="d4" class="dire" scope="col"><img src="empty.png" alt=""></th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <th id="r0" class="radiant" scope="row"><img src="empty.png" alt=""></th>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th id="r1" class="radiant" scope="row"><img src="empty.png" alt=""></th>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th id="r2" class="radiant" scope="row"><img src="empty.png" alt=""></th>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th id="r3" class="radiant" scope="row"><img src="empty.png" alt=""></th>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th id="r4" class="radiant" scope="row"><img src="empty.png" alt=""></th>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-            </tbody>
-        </table>
-      </div>
-      <div id="recommendation-area" class = "section">
-        <h1>Radiant chance of winning: <span id="win-avg"></span></h1>
-        <h1>Suggested Picks:</h1>
-        <div id="rec-cards">
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-          <div class="hero-card">
-            <img src="empty.png" alt="">
-          </div>
-        </div>
-      </div>
-    </main>
-  </body>
-  <script src="script.js"></script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dota 2 Draft Helper</title>
+<style>
+  :root { --bg:#12151a; --panel:#1b2028; --line:#2c3340; --text:#e6e9ef; --dim:#939cab; --good:#5fbf77; --bad:#e0685e; --accent:#d9a441; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,sans-serif; }
+  main { max-width:1100px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:1.5rem; }
+  h2 { font-size:1rem; margin:0 0 8px; }
+  .dim { color:var(--dim); font-size:.85rem; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; margin-top:12px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button, select, input { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px 10px; }
+  button { cursor:pointer; }
+  button.on { border-color:var(--accent); color:var(--accent); }
+  .slots { display:flex; flex-wrap:wrap; gap:6px; min-height:40px; }
+  .chip { display:flex; align-items:center; gap:6px; padding:4px 8px; }
+  .chip img { width:48px; height:27px; border-radius:3px; }
+  #grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(80px,1fr)); gap:6px; margin-top:10px; max-height:300px; overflow:auto; }
+  #grid button { padding:3px; font-size:.72rem; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #grid img { width:100%; aspect-ratio:16/9; display:block; border-radius:3px; }
+  #grid button:disabled { opacity:.25; cursor:default; }
+  .rec { display:grid; grid-template-columns:28px 80px 1fr auto; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
+  .rec img { width:80px; border-radius:4px; }
+  .score { font-size:1.2rem; font-weight:600; text-align:right; }
+  .good { color:var(--good); } .bad { color:var(--bad); }
+  #status { margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dota 2 Draft Helper</h1>
+  <div class="dim">Add the heroes already picked or banned, then read the suggestions. Data from <a href="https://stratz.com" style="color:var(--accent)">STRATZ</a>. <span id="updated"></span></div>
+  <div id="status" role="status">Loading heroes…</div>
+
+  <section class="panel">
+    <div class="row">
+      <label>Rank
+        <select id="bracket">
+          <option value="HERALD_GUARDIAN">Herald / Guardian</option>
+          <option value="CRUSADER_ARCHON" selected>Crusader / Archon</option>
+          <option value="LEGEND_ANCIENT">Legend / Ancient</option>
+          <option value="DIVINE_IMMORTAL">Divine / Immortal</option>
+        </select>
+      </label>
+      <label>I want to play
+        <select id="role"><option value="">Any role</option><option>Carry</option><option>Support</option><option>Initiator</option><option>Durable</option><option>Disabler</option><option>Nuker</option><option>Escape</option><option>Pusher</option></select>
+      </label>
+      <button id="reset">Clear draft</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row" id="sides">
+      <button data-side="enemy" class="on">Adding: enemy</button>
+      <button data-side="ally">Adding: ally</button>
+      <button data-side="ban">Adding: ban</button>
+    </div>
+    <p><b>Enemy (max 5)</b></p><div class="slots" id="enemy"></div>
+    <p><b>Allies (max 4)</b></p><div class="slots" id="ally"></div>
+    <p><b>Bans</b></p><div class="slots" id="ban"></div>
+    <input id="search" placeholder="Search hero, press Enter to add" aria-label="Search hero" style="width:100%">
+    <div id="grid"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Suggested picks</h2>
+    <div class="dim">Score = win rate at your rank, plus how much better than expected the hero does against enemies and with allies, plus a small bonus for roles your team lacks. All from public matches.</div>
+    <div id="recs"></div>
+  </section>
+</main>
+
+<script>
+const LIMITS = { enemy: 5, ally: 4, ban: 24 };
+const NEEDS = ['Carry', 'Support', 'Disabler', 'Initiator', 'Durable'];
+const PRIOR = 50; // pseudo-games: pulls small samples toward "no effect"
+const $ = id => document.getElementById(id);
+
+let heroes = [], byId = new Map(), side = 'enemy', stats = null;
+const draft = { enemy: [], ally: [], ban: [] };
+const loaded = new Map();   // bracket -> matchup table
+
+async function getJson(path) {
+  const res = await fetch(path, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`${path} returned ${res.status}`);
+  return res.json();
+}
+
+const logit = p => Math.log(p / (1 - p));
+const logistic = x => 1 / (1 + Math.exp(-x));
+const shrunk = (wins, games, prior = PRIOR) => (wins + prior / 2) / (games + prior);
+
+// A hero's overall win rate, summed from all of its matchups.
+function metaWinRate(id) {
+  let wins = 0, games = 0;
+  for (const [w, n] of Object.values(stats[id]?.vs || {})) { wins += w; games += n; }
+  return shrunk(wins, games);
+}
+
+// How far the pair's win rate is from what the two heroes' overall rates predict.
+function edge(heroId, otherId, kind) {
+  const row = stats[heroId]?.[kind][otherId];
+  if (!row) return null;
+  const [wins, n] = row;
+  const other = logit(metaWinRate(otherId));
+  const expected = logistic(logit(metaWinRate(heroId)) + (kind === 'vs' ? -other : other));
+  return { value: (wins / n - expected) * n / (n + PRIOR), games: n };
+}
+
+function recommend() {
+  if (!stats) return [];
+  const taken = new Set([...draft.enemy, ...draft.ally, ...draft.ban]);
+  const role = $('role').value;
+  const have = new Set(draft.ally.flatMap(id => byId.get(id).roles));
+  return heroes
+    .filter(h => !taken.has(h.id) && (!role || h.roles.includes(role)))
+    .map(h => {
+      const meta = metaWinRate(h.id);
+      const score_of = (ids, kind) => ids.map(id => ({ id, kind, e: edge(h.id, id, kind) })).filter(x => x.e);
+      const mean = list => list.length ? list.reduce((s, x) => s + x.e.value, 0) / list.length : 0;
+      const vs = score_of(draft.enemy, 'vs'), allies = score_of(draft.ally, 'with');
+      const edges = [...vs, ...allies];
+      const fills = draft.ally.length ? NEEDS.filter(r => !have.has(r) && h.roles.includes(r)) : [];
+      const score = (meta - 0.5) + mean(vs) + mean(allies) + 0.005 * fills.length;
+      return { h, meta, edges, fills, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 10);
+}
+
+function el(tag, props = {}, ...kids) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids);
+  return node;
+}
+const pct = v => (v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+
+function renderRecs() {
+  $('recs').replaceChildren(...recommend().map((r, i) => {
+    const why = el('div', { className: 'dim' }, `Win rate at rank ${(r.meta * 100).toFixed(1)}%`);
+    for (const { id, kind, e } of r.edges) {
+      why.append(' · ', el('span', { className: e.value >= 0 ? 'good' : 'bad' },
+        `${pct(e.value)} ${kind} ${byId.get(id).name} (${e.games} games)`));
+    }
+    if (r.fills.length) why.append(` · adds ${r.fills.join(', ')}`);
+    return el('div', { className: 'rec' },
+      el('span', { className: 'dim' }, String(i + 1)),
+      el('img', { src: r.h.img, alt: '' }),
+      el('div', {}, el('b', {}, r.h.name), why),
+      el('div', { className: 'score ' + (r.score >= 0 ? 'good' : 'bad') }, pct(r.score)));
+  }));
+}
+
+function renderDraft() {
+  for (const s of Object.keys(draft)) {
+    $(s).replaceChildren(...draft[s].map(id => {
+      const h = byId.get(id);
+      return el('button', { className: 'chip', title: 'Remove', onclick: () => {
+        draft[s] = draft[s].filter(x => x !== id); render();
+      } }, el('img', { src: h.img, alt: '' }), h.name + ' ✕');
+    }));
+  }
+}
+
+function visibleHeroes() {
+  const q = $('search').value.trim().toLowerCase();
+  return heroes.filter(h => h.name.toLowerCase().includes(q));
+}
+
+function renderGrid() {
+  const taken = new Set([...draft.enemy, ...draft.ally, ...draft.ban]);
+  $('grid').replaceChildren(...visibleHeroes().map(h =>
+    el('button', { title: h.name, disabled: taken.has(h.id), onclick: () => add(h.id) },
+      el('img', { src: h.img, alt: '', loading: 'lazy' }), h.name)));
+}
+
+function render() { renderDraft(); renderGrid(); renderRecs(); }
+
+function add(id) {
+  if (draft[side].length >= LIMITS[side]) { $('status').textContent = `The ${side} list is full.`; return; }
+  draft[side].push(id);
+  $('status').textContent = '';
+  render();
+}
+
+async function loadBracket() {
+  const bracket = $('bracket').value;
+  stats = null;
+  renderRecs();
+  $('status').textContent = 'Loading matchups…';
+  try {
+    if (!loaded.has(bracket)) loaded.set(bracket, await getJson(`data/${bracket}.json`));
+    if (bracket !== $('bracket').value) return;   // rank changed while loading
+    stats = loaded.get(bracket);
+    $('status').textContent = '';
+    renderRecs();
+  } catch (e) {
+    $('status').textContent = `Couldn't load matchups: ${e.message}. Reload to retry.`;
+  }
+}
+
+$('sides').onclick = e => {
+  if (!e.target.dataset.side) return;
+  side = e.target.dataset.side;
+  for (const b of $('sides').children) b.classList.toggle('on', b === e.target);
+};
+$('search').oninput = renderGrid;
+$('search').onkeydown = e => {
+  if (e.key !== 'Enter' || !e.target.value.trim()) return;
+  const taken = new Set(Object.values(draft).flat());
+  const hit = visibleHeroes().find(h => !taken.has(h.id));
+  if (hit) { e.target.value = ''; add(hit.id); renderGrid(); }
+};
+$('bracket').onchange = loadBracket;
+$('role').onchange = renderRecs;
+$('reset').onclick = () => { for (const s in draft) draft[s] = []; $('status').textContent = ''; render(); };
+
+getJson('data/heroes.json').then(data => {
+  heroes = data.heroes.sort((a, b) => a.name.localeCompare(b.name));
+  byId = new Map(heroes.map(h => [h.id, h]));
+  $('updated').textContent = `Updated ${data.updated}.`;
+  render();
+  return loadBracket();
+}).catch(e => { $('status').textContent = `Couldn't load heroes: ${e.message}. Has the data workflow run?`; });
+</script>
+</body>
 </html>
