@@ -28,6 +28,11 @@
   .rec img { width:80px; border-radius:4px; }
   .score { font-size:1.2rem; font-weight:600; text-align:right; }
   .good { color:var(--good); } .bad { color:var(--bad); }
+  .why { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; }
+  .mu { display:flex; align-items:center; gap:4px; font-size:.85rem; }
+  .pic { position:relative; width:48px; height:27px; border-radius:3px; overflow:hidden; }
+  .rec .pic img { width:100%; height:100%; display:block; border-radius:0; }
+  .pic i { position:absolute; inset:0; }
   #status { margin-top:8px; }
 </style>
 </head>
@@ -139,18 +144,31 @@ function el(tag, props = {}, ...kids) {
 }
 const pct = v => (v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
 
+// Portrait tinted green or red; the tint is strongest at 5% either way.
+function matchupIcon({ id, kind, e }) {
+  const hero = byId.get(id);
+  const strength = Math.min(Math.abs(e.value) / 0.05, 1);
+  const rgb = e.value >= 0 ? '40,200,80' : '230,50,40';
+  const label = `${kind} ${hero.name}: ${pct(e.value)} (${e.games} games)`;
+  const tint = el('i');
+  tint.style.background = `rgba(${rgb},${(0.1 + 0.55 * strength).toFixed(2)})`;
+  return el('span', { className: 'mu', title: label },
+    el('span', { className: 'pic' }, el('img', { src: hero.img, alt: `${kind} ${hero.name}` }), tint),
+    el('span', { className: e.value >= 0 ? 'good' : 'bad' }, pct(e.value)));
+}
+
 function renderRecs() {
   $('recs').replaceChildren(...recommend().map((r, i) => {
-    const why = el('div', { className: 'dim' }, `Win rate at rank ${(r.meta * 100).toFixed(1)}%`);
-    for (const { id, kind, e } of r.edges) {
-      why.append(' · ', el('span', { className: e.value >= 0 ? 'good' : 'bad' },
-        `${pct(e.value)} ${kind} ${byId.get(id).name} (${e.games} games)`));
+    const why = el('div', { className: 'why' });
+    for (const kind of ['vs', 'with']) {
+      const list = r.edges.filter(x => x.kind === kind);
+      if (list.length) why.append(el('span', { className: 'dim' }, kind), ...list.map(matchupIcon));
     }
-    if (r.fills.length) why.append(` · adds ${r.fills.join(', ')}`);
+    const note = `Win rate ${(r.meta * 100).toFixed(1)}%` + (r.fills.length ? ` · adds ${r.fills.join(', ')}` : '');
     return el('div', { className: 'rec' },
       el('span', { className: 'dim' }, String(i + 1)),
       el('img', { src: r.h.img, alt: '' }),
-      el('div', {}, el('b', {}, r.h.name), why),
+      el('div', {}, el('b', { title: note }, r.h.name), why),
       el('div', { className: 'score ' + (r.score >= 0 ? 'good' : 'bad') }, pct(r.score)));
   }));
 }
