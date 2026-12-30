@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dota 2 Draft Helper</title>
+<title>Dota 2 Picker</title>
 <style>
   :root { --bg:#12151a; --panel:#1b2028; --line:#2c3340; --text:#e6e9ef; --dim:#939cab; --good:#5fbf77; --bad:#e0685e; --accent:#d9a441; }
   * { box-sizing: border-box; }
@@ -68,7 +68,7 @@
 </head>
 <body>
 <main>
-  <h1>Dota 2 Draft Helper</h1>
+  <h1>Dota 2 Picker</h1>
   <div class="dim">Add the heroes already picked or banned, then read the suggestions. Data from <a href="https://stratz.com" style="color:var(--accent)">STRATZ</a>. <span id="updated"></span></div>
   <div id="status" role="status">Loading heroes…</div>
 
@@ -104,7 +104,6 @@
 
   <section class="panel picks">
     <h2>Suggested picks</h2>
-    <div class="dim">Score = win rate at your rank, plus how much better than expected the hero does against enemies and with allies, plus a small bonus for roles your team lacks. All from public matches.</div>
     <div class="cols"><div><h3>Core</h3><div id="core" class="list" tabindex="0" aria-label="Core suggestions"></div></div><div><h3>Support</h3><div id="support" class="list" tabindex="0" aria-label="Support suggestions"></div></div></div>
   </section>
   </div>
