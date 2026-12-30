@@ -22,9 +22,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python build_data.py
+      - name: Restore last downloaded data
+        id: data
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: data-${{ hashFiles('build_data.py') }}-${{ github.run_id }}
+          restore-keys: data-${{ hashFiles('build_data.py') }}-
+      - name: Download from STRATZ
+        id: fetch
+        # Pushes reuse saved data; daily and manual runs download fresh.
+        if: github.event_name != 'push' || !steps.data.outputs.cache-matched-key
+        run: python build_data.py
         env:
           STRATZ_TOKEN: ${{ secrets.STRATZ_TOKEN }}
+      - name: Save data for later runs
+        if: steps.fetch.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: data-${{ hashFiles('build_data.py') }}-${{ github.run_id }}
       - run: mkdir site && cp -r index.html data site/
       - uses: actions/upload-pages-artifact@v3
         with:
