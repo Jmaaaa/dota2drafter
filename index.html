@@ -234,7 +234,7 @@ function recommend(fits) {
       return { h, meta, edges, fills, score };
     })
     .sort((a, b) => b.score - a.score)
-    .slice(0, 8);
+    .slice(0, 25);
 }
 
 function el(tag, props = {}, ...kids) {
