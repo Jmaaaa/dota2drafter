@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dota 2 Draft Helper</title>
 <style>
-  :root { --bg:#12151a; --panel:#1b2028; --line:#2c3340; --text:#e6e9ef; --dim:#939cab; --good:#5fbf77; --bad:#e0685e; --accent:#d9a441; }
+  :root { color-scheme:dark; --bg:#12151a; --panel:#1b2028; --line:#2c3340; --text:#e6e9ef; --dim:#939cab; --good:#5fbf77; --bad:#e0685e; --accent:#d9a441; }
   * { box-sizing: border-box; }
   body { margin:0; padding:16px; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,sans-serif; }
   main { max-width:1500px; margin:0 auto; }
@@ -74,10 +74,12 @@
   #chart th .face { border:0; }
   #chart .face.blank { display:flex; align-items:center; justify-content:center; border:2px solid transparent; overflow:hidden; line-height:1; font-size:.7rem; }
   #chart .face.ours { border-color:var(--good); }
+  #chart .face.ours b { color:#7ee08f; }
+  #chart .face.theirs b { color:#ff8f86; }
   #chart .face.theirs { border-color:var(--bad); }
   #chart .face .pic { display:block; width:100%; height:100%; }
   #chart .face img { display:block; width:100%; height:100%; max-width:none; border-radius:0; }
-  #chart .face b { position:absolute; left:0; right:0; bottom:0; color:#fff; background:rgba(0,0,0,.65); font-size:.8rem; line-height:1.3; }
+  #chart .face b { position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.75); font-size:.8rem; line-height:1.3; }
   .pic { display:inline-block; }
   #status { margin-top:8px; }
 </style>
