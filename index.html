@@ -66,13 +66,15 @@
   .card .row { gap:4px; flex-wrap:nowrap; }
   .card .row button { flex:1; padding:2px; font-size:.7rem; }
   #search { margin-top:8px; }
-  #chart { width:100%; max-width:620px; align-self:center; margin:8px auto 0; table-layout:fixed; border-collapse:collapse; text-align:center; font-size:.75rem; }
-  #chart th, #chart td { border:1px solid var(--line); padding:2px;  overflow:hidden; }
+  #chart { width:100%; max-width:620px; align-self:center; margin:8px auto 0; table-layout:fixed; border-collapse:separate; border-spacing:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; text-align:center; font-size:.75rem; }
+  #chart th, #chart td { border:solid var(--line); border-width:0 1px 1px 0; padding:2px;  overflow:hidden; }
+  #chart tr > :last-child { border-right:0; }
+  #chart tr:last-child > * { border-bottom:0; }
   #chart th { font-weight:400; color:var(--dim); }
   #chart th button { display:block; width:100%; padding:0; border:0; background:none; }
   #chart .face { display:block; position:relative; max-width:96px; margin:0 auto; aspect-ratio:16/9; border:2px solid; border-radius:4px; }
   #chart th .face { border:0; }
-  #chart .face.blank { display:flex; align-items:center; justify-content:center; border:2px solid transparent; overflow:hidden; line-height:1; font-size:.7rem; }
+  #chart .face.blank { display:flex; align-items:center; justify-content:center; border:2px solid transparent; overflow:hidden; line-height:1; font-size:clamp(.65rem, 2.6vw, .95rem); }
   #chart .face.ours { border-color:var(--good); }
   #chart .face.ours b { color:#7ee08f; }
   #chart .face.theirs b { color:#ff8f86; }
