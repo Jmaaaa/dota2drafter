@@ -66,17 +66,18 @@
   .card .row { gap:4px; flex-wrap:nowrap; }
   .card .row button { flex:1; padding:2px; font-size:.7rem; }
   #search { margin-top:8px; }
-  #chart { width:100%; max-width:480px; align-self:center; margin:0 auto; table-layout:fixed; border-collapse:collapse; text-align:center; font-size:.75rem; }
-  #chart th, #chart td { border:1px solid var(--line); padding:2px; height:38px; overflow:hidden; }
+  #chart { width:100%; max-width:620px; align-self:center; margin:8px auto 0; table-layout:fixed; border-collapse:collapse; text-align:center; font-size:.75rem; }
+  #chart th, #chart td { border:1px solid var(--line); padding:2px;  overflow:hidden; }
   #chart th { font-weight:400; color:var(--dim); }
   #chart th button { display:block; width:100%; padding:0; border:0; background:none; }
-  #chart .face { display:block; position:relative; max-width:72px; margin:0 auto; aspect-ratio:16/9; border:2px solid; border-radius:4px; }
+  #chart .face { display:block; position:relative; max-width:96px; margin:0 auto; aspect-ratio:16/9; border:2px solid; border-radius:4px; }
   #chart th .face { border:0; }
+  #chart .face.blank { display:flex; align-items:center; justify-content:center; border:2px solid transparent; overflow:hidden; line-height:1; font-size:.7rem; }
   #chart .face.ours { border-color:var(--good); }
   #chart .face.theirs { border-color:var(--bad); }
   #chart .face .pic { display:block; width:100%; height:100%; }
   #chart .face img { display:block; width:100%; height:100%; max-width:none; border-radius:0; }
-  #chart .face b { position:absolute; left:0; right:0; bottom:0; color:#fff; background:rgba(0,0,0,.65); font-size:.72rem; line-height:1.3; }
+  #chart .face b { position:absolute; left:0; right:0; bottom:0; color:#fff; background:rgba(0,0,0,.65); font-size:.8rem; line-height:1.3; }
   .pic { display:inline-block; }
   #status { margin-top:8px; }
 </style>
@@ -109,7 +110,6 @@
       <button data-side="enemy" class="on">Adding: enemy</button>
       <button data-side="ally">Adding: ally</button>
     </div>
-    <p class="dim">Rows are your allies, columns are enemies. Each cell shows who has the edge: green for your side, red for theirs. Click a header hero to remove it.</p>
     <table id="chart"></table>
     <input id="search" placeholder="Search hero, press Enter to add" aria-label="Search hero" style="width:100%">
     <div id="grid"></div>
@@ -117,7 +117,6 @@
 
   <section class="panel picks">
     <h2>Suggested picks</h2>
-    <div class="dim">Score = win rate at your rank, plus how much better than expected the hero does against enemies and with allies, plus a small bonus for roles your team lacks. All from public matches.</div>
     <div class="cols"><div><h3>Core</h3><div id="core" class="list" tabindex="0" aria-label="Core suggestions"></div></div><div><h3>Support</h3><div id="support" class="list" tabindex="0" aria-label="Support suggestions"></div></div></div>
   </section>
   </div>
@@ -267,9 +266,10 @@ function portrait(hero, value, alt) {
 
 // Enemies across the top, allies down the side.
 function renderChart() {
+  const blank = text => el('div', { className: 'face blank' }, text);
   const header = (team, i) => {
     const id = draft[team][i];
-    if (!id) return el('th', {}, `${team === 'ally' ? 'Ally' : 'Enemy'} ${i + 1}`);
+    if (!id) return el('th', {}, blank(`${team === 'ally' ? 'Ally' : 'Enemy'} ${i + 1}`));
     const h = byId.get(id);
     return el('th', {}, el('button', { title: `Remove ${h.name}`, onclick: () => {
       draft[team] = draft[team].filter(x => x !== id); render();
@@ -278,7 +278,7 @@ function renderChart() {
   };
   const cell = (ally, enemy) => {
     const e = ally && enemy && stats ? edge(ally, enemy, 'vs') : null;
-    if (!e) return el('td');
+    if (!e) return el('td', {}, blank(''));
     const ours = e.value >= 0;
     const winner = byId.get(ours ? ally : enemy), loser = byId.get(ours ? enemy : ally);
     const text = '+' + (Math.abs(e.value) * 100).toFixed(1) + '%';
@@ -340,7 +340,7 @@ function renderGrid() {
 function render() { renderGrid(); renderRecs(); }
 
 function add(id) {
-  if (draft[side].length >= LIMITS[side]) { $('status').textContent = `The ${side} list is full.`; return; }
+  if (draft[side].length >= LIMITS[side]) return;
   draft[side].push(id);
   $('status').textContent = '';
   render();
