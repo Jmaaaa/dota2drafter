@@ -38,7 +38,10 @@
   .pic i { position:absolute; inset:0; }
   .layout { display:grid; gap:0 12px; align-items:start; }
   .list { max-height:40vh; overflow-y:auto; padding-right:8px; }
-  .cols h3 { margin:10px 0 4px; font-size:.95rem; color:var(--accent); }
+  .cols > div { margin-top:12px; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--bg); }
+  .cols .list { padding:0 8px; }
+  .cols .rec:first-child { border-top:0; }
+  .cols h3 { margin:0; padding:6px 10px; font-size:1rem; color:var(--accent); background:var(--line); }
   /* wide screens: the page is exactly one window tall and the panels scroll inside it */
   @media (min-width:900px) {
     body { height:100vh; height:100dvh; overflow:auto; }
@@ -70,11 +73,12 @@
   #chart th, #chart td { border:solid var(--line); border-width:0 1px 1px 0; padding:2px;  overflow:hidden; }
   #chart tr > :last-child { border-right:0; }
   #chart tr:last-child > * { border-bottom:0; }
+  #chart th, #chart .face.blank { font-size:clamp(10px, 2.7vw, 15px); }
   #chart th { font-weight:400; color:var(--dim); }
   #chart th button { display:block; width:100%; padding:0; border:0; background:none; }
   #chart .face { display:block; position:relative; max-width:96px; margin:0 auto; aspect-ratio:16/9; border:2px solid; border-radius:4px; }
   #chart th .face { border:0; }
-  #chart .face.blank { display:flex; align-items:center; justify-content:center; border:2px solid transparent; overflow:hidden; line-height:1; font-size:clamp(.65rem, 2.6vw, .95rem); }
+  #chart .face.blank { display:flex; align-items:center; justify-content:center; border:2px solid transparent; overflow:hidden; line-height:1; }
   #chart .face.ours { border-color:var(--good); }
   #chart .face.ours b { color:#7ee08f; }
   #chart .face.theirs b { color:#ff8f86; }
@@ -111,8 +115,8 @@
   <div class="layout">
   <section class="panel picker">
     <div class="row" id="sides">
-      <button data-side="enemy" class="on">Adding: enemy</button>
-      <button data-side="ally">Adding: ally</button>
+      <button data-side="enemy" class="on">Enemy</button>
+      <button data-side="ally">Ally</button>
     </div>
     <table id="chart"></table>
     <input id="search" placeholder="Search hero, press Enter to add" aria-label="Search hero" style="width:100%">
