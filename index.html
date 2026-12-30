@@ -379,6 +379,14 @@ function setSide(next) {
 }
 $('sides').onclick = e => { if (e.target.dataset.side) setSide(e.target.dataset.side); };
 
+// Typing anywhere on the page goes into the search box.
+document.addEventListener('keydown', e => {
+  if ($('menu').open || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'Escape') { $('search').value = ''; renderGrid(); }
+  else if (e.key !== 'Backspace' && (e.key.length !== 1 || e.key === ' ')) return;
+  $('search').focus();   // the pressed key then lands in the box
+});
+
 // Tab swaps teams. Shift+Tab and open menus keep normal keyboard behaviour.
 document.addEventListener('keydown', e => {
   if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || $('menu').open) return;
