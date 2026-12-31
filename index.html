@@ -236,7 +236,7 @@ function edge(heroId, otherId, kind) {
   const [wins, n] = row;
   const other = logit(metaWinRate(otherId));
   const expected = logistic(logit(metaWinRate(heroId)) + (kind === 'vs' ? -other : other));
-  return { value: (wins / n - expected) * n / (n + PRIOR), games: n };
+  return { value: (wins / n - expected) * n / (n + PRIOR), games: n, rate: wins / n };
 }
 
 function recommend(fits) {
@@ -289,12 +289,13 @@ function renderChart() {
   const cell = (ally, enemy) => {
     const e = ally && enemy && stats ? edge(ally, enemy, 'vs') : null;
     if (!e) return el('td', {}, blank(''));
-    const ours = e.value >= 0;
+    const ours = e.rate >= 0.5;
     const winner = byId.get(ours ? ally : enemy), loser = byId.get(ours ? enemy : ally);
-    const text = '+' + (Math.abs(e.value) * 100).toFixed(1) + '%';
+    const rate = ours ? e.rate : 1 - e.rate;   // the pictured hero's win rate
+    const text = (rate * 100).toFixed(1) + '%';
     return el('td', { title: `${winner.name} has the edge over ${loser.name} (${e.games} games)` },
       el('div', { className: 'face ' + (ours ? 'ours' : 'theirs') },
-        portrait(winner, ours ? Math.abs(e.value) : -Math.abs(e.value), winner.name),
+        portrait(winner, ours ? rate - 0.5 : 0.5 - rate, winner.name),
         el('b', {}, text)));
   };
   const five = [0, 1, 2, 3, 4];
@@ -305,9 +306,9 @@ function renderChart() {
 
 function matchupIcon({ id, kind, e }) {
   const hero = byId.get(id);
-  return el('span', { className: 'mu', title: `${kind} ${hero.name}: ${pct(e.value)} (${e.games} games)` },
-    portrait(hero, e.value, `${kind} ${hero.name}`),
-    el('span', { className: e.value >= 0 ? 'good' : 'bad' }, pct(e.value)));
+  return el('span', { className: 'mu', title: `${kind} ${hero.name}: ${(e.rate * 100).toFixed(1)}% win rate (${e.games} games)` },
+    portrait(hero, e.rate - 0.5, `${kind} ${hero.name}`),
+    el('span', { className: e.rate >= 0.5 ? 'good' : 'bad' }, (e.rate * 100).toFixed(1) + '%'));
 }
 
 function renderList(target, fits) {
