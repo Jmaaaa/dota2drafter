@@ -98,7 +98,7 @@
 <body>
 <main>
   <h1>Dota 2 Drafter</h1>
-  <div class="dim">Fill in with your draft and view the suggestioned picks. Data from <a href="https://stratz.com" style="color:var(--accent)">STRATZ</a>. <span id="updated"></span></div>
+  <div class="dim">Add the heroes already picked, then read the suggestions. Data from <a href="https://stratz.com" style="color:var(--accent)">STRATZ</a>. <span id="updated"></span></div>
   <div id="status" role="status">Loading heroes…</div>
 
   <section class="panel">
@@ -479,7 +479,55 @@ function matchSlot(data) {
   return best;
 }
 
+// The pick screen has a fixed player colour under (not picked) or over (picked) each slot.
+const PLAYER_COLOURS = [[51,117,255], [102,255,191], [191,0,191], [243,240,11], [255,107,0],
+  [254,134,194], [161,180,71], [101,217,247], [0,131,33], [164,105,0]];
+
+function region(source, x, y, w, h) {
+  const c = el('canvas', { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) });
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(source, x, y, w, h, 0, 0, c.width, c.height);
+  return g.getImageData(0, 0, c.width, c.height).data;
+}
+
+function isPickScreen(source, width, height) {
+  const k = height / 1437;
+  const matches = SLOT_X.filter((x, i) => [1, 90].some(y => {
+    const data = region(source, width / 2 + (x + 40 - 1278.5) * k, y * k, 80 * k, 4 * k);
+    const middle = [0, 1, 2].map(c => {
+      const values = [];
+      for (let p = c; p < data.length; p += 4) values.push(data[p]);
+      return values.sort((a, b) => a - b)[values.length >> 1];
+    });
+    return Math.hypot(...middle.map((v, c) => v - PLAYER_COLOURS[i][c])) < 60;
+  }));
+  return matches.length >= 8;
+}
+
+// On the minimap your team's buildings are green and the enemy's red.
+// Radiant's base is bottom left, Dire's top right. Returns null if unclear.
+function detectSide(source, height) {
+  const k = height / 1437;
+  const count = (x, y, w, h) => {
+    const data = region(source, x * k, y * k, w * k, h * k);
+    let green = 0, red = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const [r, g, b] = data.slice(i, i + 3);
+      if (g > 130 && g > r * 1.6 && g > b * 1.4) green++;
+      if (r > 110 && r > g * 2 && r > b * 1.8) red++;
+    }
+    return { green: green / (data.length / 4), red: red / (data.length / 4) };
+  };
+  const top = count(370, 1168, 208, 102), bottom = count(150, 1300, 180, 108);
+  const score = top.green + bottom.red - bottom.green - top.red;   // positive: you are Dire
+  return Math.abs(score) < 0.02 ? null : score > 0 ? 'right' : 'left';
+}
+
 async function scanImage(source, width, height) {
+  if (!isPickScreen(source, width, height)) {
+    $('status').textContent = "No pick screen found, so nothing was changed.";
+    return;
+  }
   $('status').textContent = 'Scanning…';
   if (!templates?.length) templates = await loadTemplates();
   if (!templates.length) {
@@ -489,6 +537,8 @@ async function scanImage(source, width, height) {
   const k = height / 1437;
   const found = SLOT_X.map(x => matchSlot(thumb(source,
     width / 2 + (x + BOX.dx - 1278.5) * k, BOX.y * k, BOX.w * k, BOX.h * k)));
+  const detected = detectSide(source, height);
+  if (detected) { $('myTeam').value = detected; $('myTeam').onchange(); }
   const left = $('myTeam').value === 'left';
   const add = (team, ids) => {
     for (const id of ids) {
@@ -499,7 +549,7 @@ async function scanImage(source, width, height) {
   add(left ? 'ally' : 'enemy', found.slice(0, 5));
   add(left ? 'enemy' : 'ally', found.slice(5));
   render();
-  $('status').textContent = `Scan found ${found.filter(id => id !== null).length} heroes. Click a wrong one in the chart to remove it.`;
+  $('status').textContent = `Scan found ${found.filter(id => id !== null).length} heroes. ${detected ? '' : "Couldn't read the minimap, so check My team. "}Click a wrong one in the chart to remove it.`;
 }
 
 function stopSharing() {
