@@ -562,24 +562,50 @@ async function scanImage(source, width, height, session = null) {
     if (session) session.sideSet = true;
   }
   const mine = $('myTeam').value === 'left';
+  const teamOf = slot => (slot < 5) === mine ? 'ally' : 'enemy';
   const k = height / 1437;
-  let added = 0;
+  const read = [];   // [slot, hero id] pairs recognised on this pass
+  let locked = 0, finished = 0;
   SLOT_X.forEach((x, slot) => {
-    if (session && (session.done[slot] || !isLocked(source, width, height, slot))) return;
+    if (session) {
+      if (session.done[slot]) { locked++; finished++; return; }
+      if (!isLocked(source, width, height, slot)) return;
+      locked++;
+      session.tries[slot] = (session.tries[slot] || 0) + 1;
+      if (session.tries[slot] >= 8) finished++;   // unreadable portrait: stop waiting for it
+    }
     const id = matchSlot(thumb(source, width / 2 + (x + BOX.dx - 1278.5) * k, BOX.y * k, BOX.w * k, BOX.h * k));
     if (id === null) return;
     if (session) {
       // wait for the same answer twice in a row, in case the portrait is still animating
       if (session.last[slot] !== id) { session.last[slot] = id; return; }
-      session.done[slot] = true;
+      session.done[slot] = id;
+      if (session.tries[slot] < 8) finished++;
     }
-    const team = (slot < 5) === mine ? 'ally' : 'enemy';
+    read.push([slot, id]);
+  });
+  if (session) session.settled = locked === 10 && finished === 10;
+
+  // A hero on the wrong side, or no room on its team, means the chart is out of date.
+  const conflict = read.some(([slot, id]) => {
+    const team = teamOf(slot), other = team === 'ally' ? 'enemy' : 'ally';
+    return draft[other].includes(id) || (!draft[team].includes(id) && draft[team].length >= LIMITS[team]);
+  });
+  let fill = read;
+  if (conflict) {
+    draft.ally = [];
+    draft.enemy = [];
+    if (session) fill = session.done.flatMap((id, slot) => id ? [[slot, id]] : []);
+  }
+  let added = 0;
+  for (const [slot, id] of fill) {
+    const team = teamOf(slot);
     if (![...draft.ally, ...draft.enemy].includes(id) && draft[team].length < LIMITS[team]) {
       draft[team].push(id);
       added++;
     }
-  });
-  if (added) render();
+  }
+  if (added || conflict) render();
   $('status').textContent = `${session ? 'Watching the draft' : 'Scan done'}: ${draft.ally.length} allies, ${draft.enemy.length} enemies.`
     + (detected || session?.sideSet ? '' : " Couldn't read the minimap, so check My team.");
   return true;
@@ -602,9 +628,11 @@ async function watch(session) {
   try {
     const onScreen = await scanImage(video, video.videoWidth, video.videoHeight, session);
     if (session !== watching) return;
-    if (draft.ally.length === 5 && draft.enemy.length === 5) {
+    const full = draft.ally.length === 5 && draft.enemy.length === 5;
+    if (full || session.settled) {
       stopSharing();
-      $('status').textContent = 'Both teams are full, so scanning stopped.';
+      $('status').textContent = full ? 'Both teams are full, so screen sharing stopped.'
+        : 'All picks are locked in, so screen sharing stopped. Add any missing hero by hand.';
       return;
     }
     if (onScreen) session.lastSeen = Date.now();
@@ -630,7 +658,7 @@ $('scan').onclick = async () => {
     await video.play();
     $('stopScan').hidden = false;
     $('status').textContent = 'Waiting for the pick screen…';
-    watching = { started: false, sideSet: false, done: [], last: [], lastSeen: 0 };
+    watching = { started: false, sideSet: false, done: [], last: [], tries: [], settled: false, lastSeen: 0 };
     setTimeout(watch, 500, watching);
   } catch (e) {
     stopSharing();
