@@ -605,9 +605,8 @@ async function scanImage(source, width, height, session) {
   return true;
 }
 
-// Seconds without the pick screen before getting ready for the next match.
-const NEXT_AFTER_DONE = 30, NEXT_AFTER_PARTIAL = 180;   // longer if unfinished, to allow alt-tabbing
-const newSession = () => ({ started: false, complete: false, sideSet: false, settled: false, done: [], last: [], tries: [], lastSeen: 0 });
+const GONE_CHECKS = 3;   // checks in a row without the pick screen before it counts as gone
+const newSession = () => ({ missed: 0, fresh: 0, started: false, complete: false, sideSet: false, settled: false, done: [], last: [], tries: [] });
 let watching = null;   // the scan in progress, if any
 let mySide = loadSaved('draft:myTeam', 'left');
 
@@ -625,18 +624,29 @@ async function watch(session) {
   if (session !== watching) return;
   try {
     const { videoWidth: width, videoHeight: height } = video;
-    // once a draft is complete, only watch for the pick screen going away
-    const onScreen = session.complete ? isPickScreen(video, width, height) : await scanImage(video, width, height, session);
+    // Once the pick screen has gone away, the next time it shows up starts over.
+    const visible = isPickScreen(video, width, height);
+    if (!visible) session.missed++;
+    else {
+      if (session.started && session.missed >= GONE_CHECKS) Object.assign(session, newSession());
+      session.missed = 0;
+    }
+    // A new draft shows the pick screen with previously locked slots open again.
+    const known = session.done.flatMap((id, slot) => id ? [slot] : []);
+    const reopened = known.filter(slot => !isLocked(video, width, height, slot)).length;
+    const looksNew = known.length > 0 && reopened > known.length / 2 && visible;
+    session.fresh = looksNew ? session.fresh + 1 : 0;
+    if (session.fresh >= 3) Object.assign(session, newSession());   // three checks in a row
+    // once a draft is complete, there's nothing left to match
+    if (!session.complete) await scanImage(video, width, height, session);
     if (session !== watching) return;
     const full = draft.ally.length === 5 && draft.enemy.length === 5;
     if (session.started && !session.complete && (full || session.settled)) {
       session.complete = true;
       $('status').textContent = full ? 'Draft complete.' : 'All picks are locked in.';
     }
-    if (onScreen) session.lastSeen = Date.now();
-    else if (session.started && Date.now() - session.lastSeen > (session.complete ? NEXT_AFTER_DONE : NEXT_AFTER_PARTIAL) * 1000) {
-      Object.assign(session, newSession());   // the chart stays until the next pick screen appears
-      $('status').textContent = 'Waiting for the pick screen…';
+    if (session.started && session.missed === GONE_CHECKS) {
+      $('status').textContent = 'Waiting for the pick screen…';   // the chart stays until then
     }
   } catch (e) {
     stopSharing();
