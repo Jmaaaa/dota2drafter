@@ -98,7 +98,7 @@
 <body>
 <main>
   <h1>Dota 2 Drafter</h1>
-  <div class="dim">Add the heroes already picked, then read the suggestions. Data from <a href="https://stratz.com" style="color:var(--accent)">STRATZ</a>. <span id="updated"></span></div>
+  <div class="dim">Fill in with your draft and view the suggested picks. Data from <a href="https://stratz.com" style="color:var(--accent)">STRATZ</a>. <span id="updated"></span></div>
   <div id="status" role="status">Loading heroes…</div>
 
   <section class="panel">
@@ -116,7 +116,7 @@
       <button id="openRoles">Core / Support</button>
       <button id="scan">Scan screen</button>
       <button id="stopScan" hidden>Stop sharing</button>
-      <label>My team <select id="myTeam"><option value="left">Left (Radiant)</option><option value="right">Right (Dire)</option></select></label>
+      <label>My team <select id="myTeam"><option value="left">Radiant</option><option value="right">Dire</option></select></label>
     </div>
   </section>
 
@@ -535,11 +535,10 @@ function isLocked(source, width, height, slot) {
   return Math.hypot(...middle.map((v, c) => v - PLAYER_COLOURS[slot][c])) < 60;
 }
 
-// session is null for a one-off (pasted) scan. While watching it remembers finished slots,
+// The session remembers finished slots,
 // so each portrait is matched only until it is recognised, and removed heroes stay removed.
-async function scanImage(source, width, height, session = null) {
+async function scanImage(source, width, height, session) {
   if (!isPickScreen(source, width, height)) {
-    if (!session) $('status').textContent = 'No pick screen found, so nothing was changed.';
     return false;
   }
   if (!templates?.length) templates = await loadTemplates();
@@ -548,18 +547,18 @@ async function scanImage(source, width, height, session = null) {
     stopSharing();
     return false;
   }
-  if (session && session !== watching) return false;   // stopped while loading
-  if (session && !session.started) {                   // a new match: start with an empty chart
+  if (session !== watching) return false;   // stopped while loading
+  if (!session.started) {                   // a new match: start with an empty chart
     session.started = true;
     draft.ally = [];
     draft.enemy = [];
     render();
   }
   const detected = detectSide(source, height);
-  if (detected && !session?.sideSet) {
+  if (detected && !session.sideSet) {
     $('myTeam').value = detected;
     $('myTeam').onchange();
-    if (session) session.sideSet = true;
+    session.sideSet = true;
   }
   const mine = $('myTeam').value === 'left';
   const teamOf = slot => (slot < 5) === mine ? 'ally' : 'enemy';
@@ -567,24 +566,20 @@ async function scanImage(source, width, height, session = null) {
   const read = [];   // [slot, hero id] pairs recognised on this pass
   let locked = 0, finished = 0;
   SLOT_X.forEach((x, slot) => {
-    if (session) {
-      if (session.done[slot]) { locked++; finished++; return; }
-      if (!isLocked(source, width, height, slot)) return;
-      locked++;
-      session.tries[slot] = (session.tries[slot] || 0) + 1;
-      if (session.tries[slot] >= 8) finished++;   // unreadable portrait: stop waiting for it
-    }
+    if (session.done[slot]) { locked++; finished++; return; }
+    if (!isLocked(source, width, height, slot)) return;
+    locked++;
+    session.tries[slot] = (session.tries[slot] || 0) + 1;
+    if (session.tries[slot] >= 8) finished++;   // unreadable portrait: stop waiting for it
     const id = matchSlot(thumb(source, width / 2 + (x + BOX.dx - 1278.5) * k, BOX.y * k, BOX.w * k, BOX.h * k));
     if (id === null) return;
-    if (session) {
-      // wait for the same answer twice in a row, in case the portrait is still animating
-      if (session.last[slot] !== id) { session.last[slot] = id; return; }
-      session.done[slot] = id;
-      if (session.tries[slot] < 8) finished++;
-    }
+    // wait for the same answer twice in a row, in case the portrait is still animating
+    if (session.last[slot] !== id) { session.last[slot] = id; return; }
+    session.done[slot] = id;
+    if (session.tries[slot] < 8) finished++;
     read.push([slot, id]);
   });
-  if (session) session.settled = locked === 10 && finished === 10;
+  session.settled = locked === 10 && finished === 10;
 
   // A hero on the wrong side, or no room on its team, means the chart is out of date.
   const conflict = read.some(([slot, id]) => {
@@ -595,7 +590,7 @@ async function scanImage(source, width, height, session = null) {
   if (conflict) {
     draft.ally = [];
     draft.enemy = [];
-    if (session) fill = session.done.flatMap((id, slot) => id ? [[slot, id]] : []);
+    fill = session.done.flatMap((id, slot) => id ? [[slot, id]] : []);
   }
   let added = 0;
   for (const [slot, id] of fill) {
@@ -606,12 +601,14 @@ async function scanImage(source, width, height, session = null) {
     }
   }
   if (added || conflict) render();
-  $('status').textContent = `${session ? 'Watching the draft' : 'Scan done'}: ${draft.ally.length} allies, ${draft.enemy.length} enemies.`
-    + (detected || session?.sideSet ? '' : " Couldn't read the minimap, so check My team.");
+  $('status').textContent = `Watching the draft: ${draft.ally.length} allies, ${draft.enemy.length} enemies.`
+    + (detected || session.sideSet ? '' : " Couldn't read the minimap, so check My team.");
   return true;
 }
 
-const GONE_LIMIT = 180;   // seconds without the pick screen before giving up (allows alt-tabbing)
+// Seconds without the pick screen before getting ready for the next match.
+const NEXT_AFTER_DONE = 30, NEXT_AFTER_PARTIAL = 180;   // longer if unfinished, to allow alt-tabbing
+const newSession = () => ({ started: false, complete: false, sideSet: false, settled: false, done: [], last: [], tries: [], lastSeen: 0 });
 let watching = null;
 
 function stopSharing() {
@@ -622,24 +619,24 @@ function stopSharing() {
   $('scan').disabled = false;
 }
 
-// Check about once a second until both teams are full or the pick screen is long gone.
+// Check about once a second for as long as the screen is shared. Sharing carries on between matches.
 async function watch(session) {
   if (session !== watching) return;
   try {
-    const onScreen = await scanImage(video, video.videoWidth, video.videoHeight, session);
+    const { videoWidth: width, videoHeight: height } = video;
+    // once a draft is complete, only watch for the pick screen going away
+    const onScreen = session.complete ? isPickScreen(video, width, height) : await scanImage(video, width, height, session);
     if (session !== watching) return;
     const full = draft.ally.length === 5 && draft.enemy.length === 5;
-    if (full || session.settled) {
-      stopSharing();
-      $('status').textContent = full ? 'Both teams are full, so screen sharing stopped.'
-        : 'All picks are locked in, so screen sharing stopped. Add any missing hero by hand.';
-      return;
+    if (session.started && !session.complete && (full || session.settled)) {
+      session.complete = true;
+      $('status').textContent = full ? 'Draft complete. Waiting for the next match.'
+        : 'All picks are locked in.';
     }
     if (onScreen) session.lastSeen = Date.now();
-    else if (session.started && Date.now() - session.lastSeen > GONE_LIMIT * 1000) {
-      stopSharing();
-      $('status').textContent = 'The pick screen is gone, so scanning stopped.';
-      return;
+    else if (session.started && Date.now() - session.lastSeen > (session.complete ? NEXT_AFTER_DONE : NEXT_AFTER_PARTIAL) * 1000) {
+      Object.assign(session, newSession());   // the chart stays until the next pick screen appears
+      $('status').textContent = 'Waiting for the pick screen…';
     }
   } catch (e) {
     stopSharing();
@@ -652,33 +649,21 @@ async function watch(session) {
 $('scan').onclick = async () => {
   $('scan').disabled = true;
   try {
-    stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 2 }, audio: false });
+    stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 2, displaySurface: 'window' }, audio: false });
     stream.getVideoTracks()[0].onended = stopSharing;
     video.srcObject = stream;
     await video.play();
     $('stopScan').hidden = false;
     $('status').textContent = 'Waiting for the pick screen…';
-    watching = { started: false, sideSet: false, done: [], last: [], tries: [], settled: false, lastSeen: 0 };
+    watching = newSession();
     setTimeout(watch, 500, watching);
   } catch (e) {
     stopSharing();
     $('status').textContent = `Couldn't scan: ${e.message}`;
   }
 };
-$('stopScan').onclick = stopSharing;
+$('stopScan').onclick = () => { stopSharing(); $('status').textContent = 'Screen sharing stopped.'; };
 
-// Pasting a screenshot (Ctrl+V) scans it, which is handy for testing.
-document.addEventListener('paste', async e => {
-  const file = [...e.clipboardData.files].find(f => f.type.startsWith('image/'));
-  if (!file) return;
-  e.preventDefault();
-  try {
-    const bitmap = await createImageBitmap(file);
-    await scanImage(bitmap, bitmap.width, bitmap.height);
-  } catch (err) {
-    $('status').textContent = `Couldn't scan: ${err.message}`;
-  }
-});
 $('myTeam').value = loadSaved('draft:myTeam', 'left');
 $('myTeam').onchange = () => { try { localStorage.setItem('draft:myTeam', JSON.stringify($('myTeam').value)); } catch {} };
 
