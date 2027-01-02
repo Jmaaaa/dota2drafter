@@ -34,13 +34,26 @@ def query(q, variables=None):
 def pairs(rows):
     return {r["heroId2"]: [r["winCount"], r["matchCount"]] for r in rows if r["matchCount"]}
 
+def save_portraits(heroes):
+    """Copy portraits next to the site: screen scanning can only read same-site images."""
+    for h in heroes:
+        try:
+            with urllib.request.urlopen(h["img"], timeout=30) as res:
+                image = res.read()
+        except urllib.error.URLError as e:
+            print("no portrait for", h["name"], e)
+            continue
+        with open(f"data/img/{h['id']}.png", "wb") as f:
+            f.write(image)
+
 def main():
     heroes = [{
         "id": h["id"], "name": h["displayName"],
         "img": f"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/{h['shortName']}.png",
         "roles": [r["roleId"].title() for r in h["roles"] or []],
     } for h in query(HEROES)["constants"]["heroes"] if h["shortName"]]
-    os.makedirs("data", exist_ok=True)
+    os.makedirs("data/img", exist_ok=True)
+    save_portraits(heroes)
     for bracket in BRACKETS:
         stats = {}
         for h in heroes:

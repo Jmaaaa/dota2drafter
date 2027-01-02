@@ -89,6 +89,9 @@
   #chart .face img { display:block; width:100%; height:100%; max-width:none; border-radius:0; }
   #chart .face b { position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.75); font-size:.8rem; line-height:1.3; }
   .pic { display:inline-block; }
+  #builds { width:96vw; max-width:96vw; height:92vh; max-height:92vh; }
+  #buildsFrame { flex:1; min-height:0; width:100%; margin-top:10px; border:0; border-radius:6px; }
+  #buildsLink { color:var(--accent); margin-right:12px; }
   #status { margin-top:8px; }
 </style>
 </head>
@@ -111,6 +114,9 @@
       <button id="reset">Clear draft</button>
       <button id="openExclude">Exclude heroes</button>
       <button id="openRoles">Core / Support</button>
+      <button id="scan">Scan screen</button>
+      <button id="stopScan" hidden>Stop sharing</button>
+      <label>My team <select id="myTeam"><option value="left">Left (Radiant)</option><option value="right">Right (Dire)</option></select></label>
     </div>
   </section>
 
@@ -121,7 +127,7 @@
       <button data-side="ally">Ally</button>
     </div>
     <table id="chart"></table>
-    <input id="search" placeholder="Search hero, press Enter to add" aria-label="Search hero" style="width:100%">
+    <input id="search" placeholder="Search hero, Enter to add, right-click for builds" aria-label="Search hero" style="width:100%">
     <div id="grid"></div>
   </section>
 
@@ -135,6 +141,10 @@
     <p class="dim" id="menuHelp"></p>
     <input id="menuSearch" placeholder="Search hero" aria-label="Search hero in menu">
     <div id="menuList"></div>
+  </dialog>
+  <dialog id="builds" aria-labelledby="buildsTitle">
+    <div class="row"><h2 id="buildsTitle" style="margin:0;flex:1"></h2><a id="buildsLink" target="_blank" rel="noopener">Open in new tab</a><button id="buildsClose">Close</button></div>
+    <iframe id="buildsFrame" title="Hero builds on Dota2ProTracker"></iframe>
   </dialog>
 </main>
 
@@ -388,9 +398,165 @@ function setSide(next) {
 }
 $('sides').onclick = e => { if (e.target.dataset.side) setSide(e.target.dataset.side); };
 
+// Screen scanning: read the 10 portraits along the top of the pick screen.
+// Slot positions were measured on a 2557x1437 screenshot and scale with screen height.
+const SLOT_X = [282, 447, 611, 776, 941, 1461, 1626, 1791, 1956, 2121];
+const BOX = { dx: 22, y: 6, w: 110, h: 44 };   // upper part of a slot, clear of badges
+const TW = 30, TH = 12;                        // comparison thumbnail size
+const MIN_SCORE = 0.6;                         // below this a slot counts as empty
+let templates = null, stream = null;
+const video = el('video', { muted: true, playsInline: true });
+
+function thumb(source, x, y, w, h) {
+  const c = el('canvas', { width: TW, height: TH });
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(source, x, y, w, h, 0, 0, TW, TH);
+  return g.getImageData(0, 0, TW, TH).data;
+}
+
+// Zero-mean, unit-length vectors, so brightness and contrast don't matter.
+function normalise(data, grey) {
+  const channels = grey ? 1 : 3, v = new Float32Array(TW * TH * channels), mean = [0, 0, 0];
+  for (let i = 0; i < TW * TH; i++) {
+    for (let c = 0; c < channels; c++) {
+      v[i * channels + c] = grey ? 0.3 * data[i * 4] + 0.59 * data[i * 4 + 1] + 0.11 * data[i * 4 + 2] : data[i * 4 + c];
+      mean[c] += v[i * channels + c] / (TW * TH);
+    }
+  }
+  let size = 0;
+  for (let i = 0; i < v.length; i++) { v[i] -= mean[i % channels]; size += v[i] * v[i]; }
+  size = Math.sqrt(size) || 1;
+  return v.map(x => x / size);
+}
+
+// How the game crops a portrait isn't known exactly, so try several sizes and offsets.
+async function loadTemplates() {
+  const list = [];
+  await Promise.all(heroes.map(async h => {
+    const img = new Image();
+    img.src = `data/img/${h.id}.png`;
+    try { await img.decode(); } catch { return; }
+    // work in slot pixels: a slot is about 150 wide and 97 tall
+    for (const height of [90, 97, 104, 112, 122]) {
+      const width = height * img.naturalWidth / img.naturalHeight, k = img.naturalWidth / width;
+      for (const ox of [-12, -6, 0, 6, 12]) {
+        for (const oy of [-6, 0, 6]) {
+          const x = (width - 150) / 2 + BOX.dx + ox, y = (height - 97) / 2 + BOX.y + oy;
+          const data = thumb(img, x * k, y * k, BOX.w * k, BOX.h * k);
+          list.push({ id: h.id, colour: normalise(data, false), grey: normalise(data, true) });
+        }
+      }
+    }
+  }));
+  return list;
+}
+
+// An empty slot (rank flag) is flat dark slate at both sides; portraits have detail there.
+function isEmpty(data) {
+  return [[0, 12], [TW - 8, 13]].every(([start, limit]) => {
+    const v = [];
+    for (let y = 0; y < TH; y++) for (let x = start; x < start + 8; x++) {
+      const i = (y * TW + x) * 4;
+      v.push(0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]);
+    }
+    const mean = v.reduce((a, b) => a + b) / v.length;
+    return Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / v.length) < limit;
+  });
+}
+
+function matchSlot(data) {
+  if (isEmpty(data)) return null;
+  let spread = 0;
+  for (let i = 0; i < data.length; i += 4) spread += Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]);
+  const grey = spread / (TW * TH) < 30;   // greyed-out portraits are compared in greyscale
+  const seen = normalise(data, grey), key = grey ? 'grey' : 'colour';
+  let best = null, score = MIN_SCORE;
+  for (const t of templates) {
+    let sum = 0;
+    for (let i = 0; i < seen.length; i++) sum += seen[i] * t[key][i];
+    if (sum > score) { score = sum; best = t.id; }
+  }
+  return best;
+}
+
+async function scanImage(source, width, height) {
+  $('status').textContent = 'Scanning…';
+  if (!templates?.length) templates = await loadTemplates();
+  if (!templates.length) {
+    $('status').textContent = 'No local portraits yet. Run the data workflow first.';
+    return;
+  }
+  const k = height / 1437;
+  const found = SLOT_X.map(x => matchSlot(thumb(source,
+    width / 2 + (x + BOX.dx - 1278.5) * k, BOX.y * k, BOX.w * k, BOX.h * k)));
+  const left = $('myTeam').value === 'left';
+  const add = (team, ids) => {
+    for (const id of ids) {
+      const taken = [...draft.ally, ...draft.enemy].includes(id);
+      if (id !== null && !taken && draft[team].length < LIMITS[team]) draft[team].push(id);
+    }
+  };
+  add(left ? 'ally' : 'enemy', found.slice(0, 5));
+  add(left ? 'enemy' : 'ally', found.slice(5));
+  render();
+  $('status').textContent = `Scan found ${found.filter(id => id !== null).length} heroes. Click a wrong one in the chart to remove it.`;
+}
+
+function stopSharing() {
+  stream?.getTracks().forEach(t => t.stop());
+  stream = null;
+  $('stopScan').hidden = true;
+}
+
+$('scan').onclick = async () => {
+  try {
+    if (!stream) {
+      stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 2 }, audio: false });
+      stream.getVideoTracks()[0].onended = stopSharing;
+      video.srcObject = stream;
+      await video.play();
+      $('stopScan').hidden = false;
+      await new Promise(r => setTimeout(r, 500));   // let the first frame arrive
+    }
+    await scanImage(video, video.videoWidth, video.videoHeight);
+  } catch (e) {
+    $('status').textContent = `Couldn't scan: ${e.message}`;
+  }
+};
+$('stopScan').onclick = stopSharing;
+
+// Pasting a screenshot (Ctrl+V) scans it, which is handy for testing.
+document.addEventListener('paste', async e => {
+  const file = [...e.clipboardData.files].find(f => f.type.startsWith('image/'));
+  if (!file) return;
+  e.preventDefault();
+  try {
+    const bitmap = await createImageBitmap(file);
+    await scanImage(bitmap, bitmap.width, bitmap.height);
+  } catch (err) {
+    $('status').textContent = `Couldn't scan: ${err.message}`;
+  }
+});
+$('myTeam').value = loadSaved('draft:myTeam', 'left');
+$('myTeam').onchange = () => { try { localStorage.setItem('draft:myTeam', JSON.stringify($('myTeam').value)); } catch {} };
+
+// Right-click a hero in the grid to see its builds on Dota2ProTracker.
+$('grid').addEventListener('contextmenu', e => {
+  const name = e.target.closest('button')?.title;
+  if (!name) return;
+  e.preventDefault();
+  const url = `https://dota2protracker.com/hero/${encodeURIComponent(name)}?section=builds`;
+  $('buildsTitle').textContent = `${name} builds`;
+  $('buildsLink').href = url;
+  $('buildsFrame').src = url;
+  $('builds').showModal();
+});
+$('buildsClose').onclick = () => $('builds').close();
+$('builds').onclose = () => { $('buildsFrame').src = 'about:blank'; };
+
 // Typing anywhere on the page goes into the search box.
 document.addEventListener('keydown', e => {
-  if ($('menu').open || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (document.querySelector('dialog[open]') || e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.key === 'Escape') { $('search').value = ''; renderGrid(); }
   else if (e.key !== 'Backspace' && (e.key.length !== 1 || e.key === ' ')) return;
   $('search').focus();   // the pressed key then lands in the box
@@ -398,7 +564,7 @@ document.addEventListener('keydown', e => {
 
 // Tab swaps teams. Shift+Tab and open menus keep normal keyboard behaviour.
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || $('menu').open) return;
+  if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return;
   e.preventDefault();
   setSide(side === 'enemy' ? 'ally' : 'enemy');
 });
