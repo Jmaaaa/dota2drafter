@@ -81,6 +81,9 @@
   #chart .face { display:block; position:relative; max-width:96px; margin:0 auto; aspect-ratio:16/9; border:2px solid; border-radius:4px; }
   #chart th .face { border:0; }
   #chart .face.blank { display:flex; align-items:center; justify-content:center; border:2px solid transparent; overflow:hidden; line-height:1; }
+  #chart .face { width:100%; }
+  #chart .face .pic { position:absolute; inset:0; width:auto; height:auto; max-width:none; }
+  #chart .face img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   #chart .face.ours { border-color:var(--good); }
   #chart .face.ours b { color:#7ee08f; }
   #chart .face.theirs b { color:#ff8f86; }
