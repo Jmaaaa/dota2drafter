@@ -324,7 +324,7 @@ function renderList(target, fits) {
     const note = `Win rate ${(r.meta * 100).toFixed(1)}%` + (r.fills.length ? ` · adds ${r.fills.join(', ')}` : '');
     return el('div', { className: 'rec' },
       el('span', { className: 'dim' }, String(i + 1)),
-      el('a', { href: `https://dota2protracker.com/hero/${encodeURIComponent(r.h.name)}?section=builds`,
+      el('a', { href: buildsUrl(r.h.name),
         target: '_blank', rel: 'noopener', title: `${r.h.name} builds on Dota2ProTracker` },
         el('img', { src: r.h.img, alt: `${r.h.name} builds` })),
       el('div', {},
@@ -661,6 +661,16 @@ $('stopScan').onclick = () => { stopSharing(); $('status').textContent = 'Screen
 
 $('myTeam').value = loadSaved('draft:myTeam', 'left');
 $('myTeam').onchange = () => { try { localStorage.setItem('draft:myTeam', JSON.stringify($('myTeam').value)); } catch {} };
+
+// One address for a hero's builds page, used by the suggestions and the grid.
+const buildsUrl = name => `https://dota2protracker.com/hero/${encodeURIComponent(name)}?section=builds`;
+// Right-click any portrait in the matchup chart, on the axes or in a cell.
+$('chart').addEventListener('contextmenu', e => {
+  const name = e.target.closest('th, td')?.querySelector('img')?.alt;
+  if (!name) return;
+  e.preventDefault();
+  window.open(buildsUrl(name), '_blank', 'noopener');
+});
 
 // Typing anywhere on the page goes into the search box.
 document.addEventListener('keydown', e => {
