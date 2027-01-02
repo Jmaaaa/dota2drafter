@@ -605,8 +605,9 @@ async function scanImage(source, width, height, session) {
   return true;
 }
 
-const GIVE_UP = 180;   // seconds without the pick screen, long enough to allow alt-tabbing
-const newSession = () => ({ started: false, sideSet: false, settled: false, done: [], last: [], tries: [], lastSeen: 0 });
+// Seconds without the pick screen before getting ready for the next match.
+const NEXT_AFTER_DONE = 30, NEXT_AFTER_PARTIAL = 180;   // longer if unfinished, to allow alt-tabbing
+const newSession = () => ({ started: false, complete: false, sideSet: false, settled: false, done: [], last: [], tries: [], lastSeen: 0 });
 let watching = null;   // the scan in progress, if any
 let mySide = loadSaved('draft:myTeam', 'left');
 
@@ -619,23 +620,23 @@ function stopSharing() {
   $('scan').textContent = 'Share screen';
 }
 
-// Scan about once a second until the draft is done. Sharing stays on for the next match.
+// Check about once a second for as long as the screen is shared. Sharing carries on between matches.
 async function watch(session) {
   if (session !== watching) return;
   try {
-    const onScreen = await scanImage(video, video.videoWidth, video.videoHeight, session);
+    const { videoWidth: width, videoHeight: height } = video;
+    // once a draft is complete, only watch for the pick screen going away
+    const onScreen = session.complete ? isPickScreen(video, width, height) : await scanImage(video, width, height, session);
     if (session !== watching) return;
     const full = draft.ally.length === 5 && draft.enemy.length === 5;
-    if (session.started && (full || session.settled)) {
-      watching = null;
+    if (session.started && !session.complete && (full || session.settled)) {
+      session.complete = true;
       $('status').textContent = full ? 'Draft complete.' : 'All picks are locked in.';
-      return;
     }
     if (onScreen) session.lastSeen = Date.now();
-    else if (session.started && Date.now() - session.lastSeen > GIVE_UP * 1000) {
-      watching = null;
-      $('status').textContent = 'The pick screen is gone, so scanning stopped.';
-      return;
+    else if (session.started && Date.now() - session.lastSeen > (session.complete ? NEXT_AFTER_DONE : NEXT_AFTER_PARTIAL) * 1000) {
+      Object.assign(session, newSession());   // the chart stays until the next pick screen appears
+      $('status').textContent = 'Waiting for the pick screen…';
     }
   } catch (e) {
     stopSharing();
@@ -651,7 +652,7 @@ function startScan(delay) {
   setTimeout(watch, delay, watching);
 }
 
-// The button shares the screen first; once sharing, it starts a fresh scan.
+// The button shares the screen first; once sharing, it rescans the current draft from scratch.
 $('scan').onclick = async () => {
   if (stream) { startScan(0); return; }
   $('scan').disabled = true;
