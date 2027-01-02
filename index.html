@@ -89,9 +89,6 @@
   #chart .face img { display:block; width:100%; height:100%; max-width:none; border-radius:0; }
   #chart .face b { position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.75); font-size:.8rem; line-height:1.3; }
   .pic { display:inline-block; }
-  #builds { width:96vw; max-width:96vw; height:92vh; max-height:92vh; }
-  #buildsFrame { flex:1; min-height:0; width:100%; margin-top:10px; border:0; border-radius:6px; }
-  #buildsLink { color:var(--accent); margin-right:12px; }
   #status { margin-top:8px; }
 </style>
 </head>
@@ -127,7 +124,7 @@
       <button data-side="ally">Ally</button>
     </div>
     <table id="chart"></table>
-    <input id="search" placeholder="Search hero, Enter to add, right-click for builds" aria-label="Search hero" style="width:100%">
+    <input id="search" placeholder="Search hero, press Enter to add" aria-label="Search hero" style="width:100%">
     <div id="grid"></div>
   </section>
 
@@ -141,10 +138,6 @@
     <p class="dim" id="menuHelp"></p>
     <input id="menuSearch" placeholder="Search hero" aria-label="Search hero in menu">
     <div id="menuList"></div>
-  </dialog>
-  <dialog id="builds" aria-labelledby="buildsTitle">
-    <div class="row"><h2 id="buildsTitle" style="margin:0;flex:1"></h2><a id="buildsLink" target="_blank" rel="noopener">Open in new tab</a><button id="buildsClose">Close</button></div>
-    <iframe id="buildsFrame" title="Hero builds on Dota2ProTracker"></iframe>
   </dialog>
 </main>
 
@@ -331,7 +324,9 @@ function renderList(target, fits) {
     const note = `Win rate ${(r.meta * 100).toFixed(1)}%` + (r.fills.length ? ` · adds ${r.fills.join(', ')}` : '');
     return el('div', { className: 'rec' },
       el('span', { className: 'dim' }, String(i + 1)),
-      el('img', { src: r.h.img, alt: '' }),
+      el('a', { href: `https://dota2protracker.com/hero/${encodeURIComponent(r.h.name)}?section=builds`,
+        target: '_blank', rel: 'noopener', title: `${r.h.name} builds on Dota2ProTracker` },
+        el('img', { src: r.h.img, alt: `${r.h.name} builds` })),
       el('div', {},
         el('div', { className: 'title' },
           el('b', { title: note }, r.h.name),
@@ -666,20 +661,6 @@ $('stopScan').onclick = () => { stopSharing(); $('status').textContent = 'Screen
 
 $('myTeam').value = loadSaved('draft:myTeam', 'left');
 $('myTeam').onchange = () => { try { localStorage.setItem('draft:myTeam', JSON.stringify($('myTeam').value)); } catch {} };
-
-// Right-click a hero in the grid to see its builds on Dota2ProTracker.
-$('grid').addEventListener('contextmenu', e => {
-  const name = e.target.closest('button')?.title;
-  if (!name) return;
-  e.preventDefault();
-  const url = `https://dota2protracker.com/hero/${encodeURIComponent(name)}?section=builds`;
-  $('buildsTitle').textContent = `${name} builds`;
-  $('buildsLink').href = url;
-  $('buildsFrame').src = url;
-  $('builds').showModal();
-});
-$('buildsClose').onclick = () => $('builds').close();
-$('builds').onclose = () => { $('buildsFrame').src = 'about:blank'; };
 
 // Typing anywhere on the page goes into the search box.
 document.addEventListener('keydown', e => {
