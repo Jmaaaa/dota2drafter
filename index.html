@@ -523,53 +523,117 @@ function detectSide(source, height) {
   return Math.abs(score) < 0.02 ? null : score > 0 ? 'right' : 'left';
 }
 
-async function scanImage(source, width, height) {
+// A locked-in pick has its player colour on top of the slot; a hover or suggestion doesn't.
+function isLocked(source, width, height, slot) {
+  const k = height / 1437;
+  const data = region(source, width / 2 + (SLOT_X[slot] + 40 - 1278.5) * k, k, 80 * k, 4 * k);
+  const middle = [0, 1, 2].map(c => {
+    const values = [];
+    for (let p = c; p < data.length; p += 4) values.push(data[p]);
+    return values.sort((a, b) => a - b)[values.length >> 1];
+  });
+  return Math.hypot(...middle.map((v, c) => v - PLAYER_COLOURS[slot][c])) < 60;
+}
+
+// session is null for a one-off (pasted) scan. While watching it remembers finished slots,
+// so each portrait is matched only until it is recognised, and removed heroes stay removed.
+async function scanImage(source, width, height, session = null) {
   if (!isPickScreen(source, width, height)) {
-    $('status').textContent = "No pick screen found, so nothing was changed.";
-    return;
+    if (!session) $('status').textContent = 'No pick screen found, so nothing was changed.';
+    return false;
   }
-  $('status').textContent = 'Scanning…';
   if (!templates?.length) templates = await loadTemplates();
   if (!templates.length) {
     $('status').textContent = 'No local portraits yet. Run the data workflow first.';
-    return;
+    stopSharing();
+    return false;
   }
-  const k = height / 1437;
-  const found = SLOT_X.map(x => matchSlot(thumb(source,
-    width / 2 + (x + BOX.dx - 1278.5) * k, BOX.y * k, BOX.w * k, BOX.h * k)));
+  if (session && session !== watching) return false;   // stopped while loading
+  if (session && !session.started) {                   // a new match: start with an empty chart
+    session.started = true;
+    draft.ally = [];
+    draft.enemy = [];
+    render();
+  }
   const detected = detectSide(source, height);
-  if (detected) { $('myTeam').value = detected; $('myTeam').onchange(); }
-  const left = $('myTeam').value === 'left';
-  const add = (team, ids) => {
-    for (const id of ids) {
-      const taken = [...draft.ally, ...draft.enemy].includes(id);
-      if (id !== null && !taken && draft[team].length < LIMITS[team]) draft[team].push(id);
+  if (detected && !session?.sideSet) {
+    $('myTeam').value = detected;
+    $('myTeam').onchange();
+    if (session) session.sideSet = true;
+  }
+  const mine = $('myTeam').value === 'left';
+  const k = height / 1437;
+  let added = 0;
+  SLOT_X.forEach((x, slot) => {
+    if (session && (session.done[slot] || !isLocked(source, width, height, slot))) return;
+    const id = matchSlot(thumb(source, width / 2 + (x + BOX.dx - 1278.5) * k, BOX.y * k, BOX.w * k, BOX.h * k));
+    if (id === null) return;
+    if (session) {
+      // wait for the same answer twice in a row, in case the portrait is still animating
+      if (session.last[slot] !== id) { session.last[slot] = id; return; }
+      session.done[slot] = true;
     }
-  };
-  add(left ? 'ally' : 'enemy', found.slice(0, 5));
-  add(left ? 'enemy' : 'ally', found.slice(5));
-  render();
-  $('status').textContent = `Scan found ${found.filter(id => id !== null).length} heroes. ${detected ? '' : "Couldn't read the minimap, so check My team. "}Click a wrong one in the chart to remove it.`;
+    const team = (slot < 5) === mine ? 'ally' : 'enemy';
+    if (![...draft.ally, ...draft.enemy].includes(id) && draft[team].length < LIMITS[team]) {
+      draft[team].push(id);
+      added++;
+    }
+  });
+  if (added) render();
+  $('status').textContent = `${session ? 'Watching the draft' : 'Scan done'}: ${draft.ally.length} allies, ${draft.enemy.length} enemies.`
+    + (detected || session?.sideSet ? '' : " Couldn't read the minimap, so check My team.");
+  return true;
 }
 
+const GONE_LIMIT = 180;   // seconds without the pick screen before giving up (allows alt-tabbing)
+let watching = null;
+
 function stopSharing() {
+  watching = null;
   stream?.getTracks().forEach(t => t.stop());
   stream = null;
   $('stopScan').hidden = true;
+  $('scan').disabled = false;
+}
+
+// Check about once a second until both teams are full or the pick screen is long gone.
+async function watch(session) {
+  if (session !== watching) return;
+  try {
+    const onScreen = await scanImage(video, video.videoWidth, video.videoHeight, session);
+    if (session !== watching) return;
+    if (draft.ally.length === 5 && draft.enemy.length === 5) {
+      stopSharing();
+      $('status').textContent = 'Both teams are full, so scanning stopped.';
+      return;
+    }
+    if (onScreen) session.lastSeen = Date.now();
+    else if (session.started && Date.now() - session.lastSeen > GONE_LIMIT * 1000) {
+      stopSharing();
+      $('status').textContent = 'The pick screen is gone, so scanning stopped.';
+      return;
+    }
+  } catch (e) {
+    stopSharing();
+    $('status').textContent = `Couldn't scan: ${e.message}`;
+    return;
+  }
+  setTimeout(watch, 1000, session);
 }
 
 $('scan').onclick = async () => {
+  $('scan').disabled = true;
   try {
-    if (!stream) {
-      stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 2 }, audio: false });
-      stream.getVideoTracks()[0].onended = stopSharing;
-      video.srcObject = stream;
-      await video.play();
-      $('stopScan').hidden = false;
-      await new Promise(r => setTimeout(r, 500));   // let the first frame arrive
-    }
-    await scanImage(video, video.videoWidth, video.videoHeight);
+    stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 2 }, audio: false });
+    stream.getVideoTracks()[0].onended = stopSharing;
+    video.srcObject = stream;
+    await video.play();
+    $('stopScan').hidden = false;
+    $('status').textContent = 'Waiting for the pick screen…';
+    watching = { started: false, sideSet: false, done: [], last: [], lastSeen: 0 };
+    setTimeout(watch, 500, watching);
   } catch (e) {
+    stopSharing();
     $('status').textContent = `Couldn't scan: ${e.message}`;
   }
 };
